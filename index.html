@@ -1,892 +1,265 @@
+// VEXORA ADVANCED ADD EFFECTS
+const vexoraEffectCategories = [
+ "Color & Light",
+ "Drawing & Edge",
+ "Blur",
+ "Distortion/Warp",
+ "Procedural",
+ "3D",
+ "Move/Transform",
+ "Repeat",
+ "Matte/Mask/Key",
+ "Opacity/Visibility",
+ "Text",
+ "Other"
+];
 
-<!DOCTYPE html>
-<html lang="ku" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#08080d">
-<title>VEXORA VIDEO STUDIO</title>
-<style>
-:root{
- --bg:#08080d;--surface:#111118;--panel:#191922;--panel2:#22222d;
- --line:#30303d;--purple:#a855f7;--pink:#d946ef;--text:#fff;
- --muted:#9696a8;--green:#50e3a4;
-}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-body{padding-bottom:env(safe-area-inset-bottom)}
-button,input,select{font:inherit}
-button{color:inherit;cursor:pointer}
-button:active{transform:scale(.97)}
-.hidden{display:none!important}
-header{
- height:58px;background:#0d0d13;border-bottom:1px solid var(--line);
- display:flex;align-items:center;justify-content:space-between;
- padding:0 15px;position:sticky;top:0;z-index:20
-}
-.logo{font-size:21px;font-weight:950;letter-spacing:2px}
-.logo span{color:var(--purple)}
-.header-actions{display:flex;gap:8px}
-.iconbtn{
- width:39px;height:39px;border:1px solid var(--line);border-radius:12px;
- background:var(--panel);font-size:18px
-}
-main{max-width:1100px;margin:auto;padding:13px}
-button.primary{
- border:0;border-radius:11px;padding:11px 16px;
- background:linear-gradient(110deg,#9333ea,#c026d3);font-weight:bold
-}
-button.secondary{
- border:1px solid var(--line);border-radius:11px;
- background:var(--panel2);padding:10px 13px
-}
-.muted{color:var(--muted);font-size:12px;line-height:1.7}
-.hero{
- border:1px solid #4b2872;border-radius:22px;padding:27px 20px;
- background:radial-gradient(circle at 15% 15%,#51247a 0,transparent 45%),
- linear-gradient(135deg,#21112f,#11111b 65%,#301331);
- margin:10px 0 22px
-}
-.hero h1{font-size:30px;margin:0;font-weight:950;letter-spacing:1px}
-.hero h1 span{color:#d8a5ff}
-.hero p{font-size:11px;letter-spacing:4px;color:#d5b5f3}
-.brandline{margin-top:18px;color:#c9b6dc;font-size:11px;letter-spacing:2px}
-.home-title{font-size:20px;margin:20px 0 5px}
-.homegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.homecard{
- min-height:105px;text-align:right;padding:15px;
- border:1px solid var(--line);border-radius:17px;
- background:linear-gradient(145deg,#1b1b27,#111118);
- display:flex;flex-direction:column;justify-content:center;gap:8px
-}
-.homecard .big{font-size:25px}
-.homecard strong{font-size:14px}
-.homecard small{color:var(--muted);font-size:11px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:23px 0 10px}
-.project-preview{background:var(--panel);padding:13px;border:1px solid var(--line);border-radius:15px}
-.project-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
-.project-row:last-child{border:0}
-.project-name{font-size:13px;font-weight:bold}
-.project-date{font-size:10px;color:var(--muted);margin-top:5px}
-.editor-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 12px}
-.project-input{
- min-width:0;width:45%;background:#171720;color:white;
- border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px
-}
-.editor-top button{white-space:nowrap}
-.editor-layout{display:flex;flex-direction:column;gap:12px}
-.preview-wrap{
- background:#050508;border:1px solid #292936;border-radius:17px;
- padding:10px;display:flex;justify-content:center;align-items:center
-}
-.preview{
- position:relative;width:min(100%,340px);aspect-ratio:9/16;
- max-height:48vh;background:#101018;border-radius:9px;
- overflow:hidden;display:flex;align-items:center;justify-content:center
-}
-.preview video,.preview img#photo{
- width:100%;height:100%;object-fit:contain;display:none
-}
-#overlayImg{position:absolute;max-width:70%;max-height:70%;object-fit:contain;pointer-events:none}
-#caption{
- position:absolute;left:5%;right:5%;bottom:13%;text-align:center;
- font-weight:900;font-size:25px;text-shadow:0 2px 8px #000;
- white-space:pre-wrap;pointer-events:none
-}
-#sticker{position:absolute;top:15%;left:10%;font-size:42px;pointer-events:none}
-.empty{
- text-align:center;color:#777;font-size:13px;line-height:2;
- padding:20px
-}
-.preview-controls{display:flex;align-items:center;justify-content:center;gap:15px;padding:12px 4px}
-.playbtn{
- width:42px;height:42px;border:0;border-radius:50%;
- background:linear-gradient(130deg,#9333ea,#d946ef);font-size:17px
-}
-.time{font-size:11px;color:#bbb;direction:ltr}
-.timeline{
- background:#12121a;border:1px solid var(--line);
- border-radius:15px;padding:12px;overflow:hidden
-}
-.timeline-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.timeline-head strong{font-size:13px}
-.timeline-actions{display:flex;gap:6px}
-.timeline-actions button{font-size:11px;padding:7px 9px}
-.ruler{
- display:flex;justify-content:space-between;color:#777;
- font-size:9px;direction:ltr;padding:0 3px 5px
-}
-.track-row{display:flex;align-items:center;gap:7px;margin:7px 0}
-.track-label{width:48px;flex-shrink:0;color:#aaa;font-size:10px}
-.track{
- height:38px;flex:1;min-width:0;border:1px solid #333342;
- background:#09090f;border-radius:7px;position:relative;overflow:hidden
-}
-.track-clip{
- height:100%;min-width:18px;border-radius:5px;
- background:linear-gradient(90deg,#6635a5,#a855f7,#c084fc);
- display:flex;align-items:center;padding:0 8px;
- font-size:10px;white-space:nowrap;overflow:hidden
-}
-.track-clip.audio{background:linear-gradient(90deg,#087d67,#22c99a)}
-.track-clip.textclip{background:linear-gradient(90deg,#8b5b15,#e9aa3d)}
-.track-clip.overlay{background:linear-gradient(90deg,#17628c,#38a9df)}
-.playhead{
- position:absolute;top:0;bottom:0;width:2px;background:#fff;
- left:0;z-index:3;pointer-events:none
-}
-.playhead:before{
- content:"";position:absolute;top:0;left:-4px;
- width:10px;height:10px;background:#fff;border-radius:2px
-}
-#seek{width:100%;accent-color:var(--purple);margin:8px 0 0}
-.timeline-note{font-size:10px;color:#858596;margin-top:7px}
-.tool-area{
- position:sticky;bottom:0;z-index:15;background:#101017;
- border-top:1px solid var(--line);margin:0 -13px;
- padding:8px 8px calc(8px + env(safe-area-inset-bottom))
-}
-.toolnav{
- display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;
- direction:rtl;padding:2px 0
-}
-.toolnav::-webkit-scrollbar{display:none}
-.tool{
- flex:0 0 67px;min-height:61px;background:transparent;
- border:1px solid transparent;border-radius:11px;
- display:flex;flex-direction:column;align-items:center;justify-content:center;
- gap:5px;font-size:10px;color:#c3c3cf
-}
-.tool span{font-size:20px}
-.tool.active{background:#30203f;border-color:#7544a0;color:#fff}
-.tool-sheet{
- position:fixed;z-index:30;bottom:0;left:0;right:0;
- max-height:68vh;overflow-y:auto;background:#171720;
- border:1px solid #393947;border-radius:22px 22px 0 0;
- padding:14px 16px calc(20px + env(safe-area-inset-bottom));
- box-shadow:0 -12px 45px #0009
-}
-.sheet-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.sheet-top h3{margin:0;font-size:16px}
-.close-sheet{border:1px solid var(--line);background:#252530;border-radius:9px;padding:7px 11px}
-.field{margin:13px 0}
-.field label{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#ddd;margin-bottom:7px}
-.field input[type=text],.field input[type=number],.field select{
- width:100%;padding:11px;background:#0c0c13;color:white;
- border:1px solid var(--line);border-radius:10px
-}
-.field input[type=file]{width:100%;font-size:12px}
-.field input[type=range]{width:100%;accent-color:var(--purple)}
-.field input[type=color]{width:100%;height:40px;background:#111;border:1px solid var(--line);border-radius:9px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.option{
- border:1px solid var(--line);background:#242430;border-radius:10px;
- padding:12px 5px;font-size:12px
-}
-.option.active{border-color:var(--purple);background:#39234d}
-.toggle{
- display:flex;align-items:center;justify-content:space-between;
- padding:11px 0;border-bottom:1px solid #30303a;font-size:13px
-}
-.toggle input{width:18px;height:18px;accent-color:var(--purple)}
-.small{font-size:11px;color:var(--muted);line-height:1.7}
-.toast{
- position:fixed;bottom:95px;left:50%;transform:translateX(-50%);
- background:#292936;border:1px solid #56566a;border-radius:12px;
- padding:11px 15px;z-index:60;display:none;max-width:90%;
- font-size:12px;text-align:center
-}
-.footer{text-align:center;color:#777;font-size:10px;letter-spacing:2px;padding:24px 5px}
-.glow{filter:drop-shadow(0 0 8px #bd75ff)}
-.shake{animation:shake .12s infinite}
-@keyframes shake{0%{transform:translate(0)}25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}100%{transform:translate(0)}}
-@media(min-width:760px){
- main{padding:22px}
- .editor-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
- .tool-area{position:relative;bottom:auto;margin:0;border:1px solid var(--line);border-radius:15px;padding:8px}
- .toolnav{display:grid;grid-template-columns:repeat(3,1fr)}
- .tool{flex:auto}
- .tool-sheet{left:auto;right:20px;width:350px;border-radius:18px}
- .preview{max-height:68vh}
-}
-</style>
-</head>
-<body>
+const vexoraEffects = [
+ {name:"Brightness",cat:"Color & Light",filter:"brightness(1.35)"},
+ {name:"Darken",cat:"Color & Light",filter:"brightness(.65)"},
+ {name:"High Contrast",cat:"Color & Light",filter:"contrast(1.6)"},
+ {name:"Vibrant",cat:"Color & Light",filter:"saturate(1.8)"},
+ {name:"Black & White",cat:"Color & Light",filter:"grayscale(1)"},
+ {name:"Sepia",cat:"Color & Light",filter:"sepia(.8)"},
+ {name:"Invert Colors",cat:"Color & Light",filter:"invert(1)"},
+ {name:"Warm Light",cat:"Color & Light",filter:"sepia(.25) saturate(1.3)"},
+ {name:"Sharpen Look",cat:"Drawing & Edge",filter:"contrast(1.4)"},
+ {name:"Edge Glow",cat:"Drawing & Edge",filter:"contrast(1.5) brightness(1.1)"},
+ {name:"Soft Blur",cat:"Blur",filter:"blur(2px)"},
+ {name:"Medium Blur",cat:"Blur",filter:"blur(5px)"},
+ {name:"Heavy Blur",cat:"Blur",filter:"blur(9px)"},
+ {name:"Motion Blur",cat:"Blur",filter:"blur(1.5px)"},
+ {name:"Pixel Look",cat:"Distortion/Warp",filter:"contrast(1.5) saturate(1.5)"},
+ {name:"Wave Look",cat:"Distortion/Warp",transform:"skewX(4deg)"},
+ {name:"Stretch",cat:"Distortion/Warp",transform:"scaleX(1.15)"},
+ {name:"Hue Shift",cat:"Procedural",filter:"hue-rotate(90deg)"},
+ {name:"Dream Colors",cat:"Procedural",filter:"hue-rotate(35deg) saturate(1.7)"},
+ {name:"Negative",cat:"Procedural",filter:"invert(1)"},
+ {name:"3D Tilt",cat:"3D",transform:"perspective(500px) rotateY(12deg)"},
+ {name:"3D Depth",cat:"3D",transform:"perspective(600px) rotateX(8deg)"},
+ {name:"Zoom In",cat:"Move/Transform",transform:"scale(1.2)"},
+ {name:"Zoom Out",cat:"Move/Transform",transform:"scale(.8)"},
+ {name:"Flip Horizontal",cat:"Repeat",transform:"scaleX(-1)"},
+ {name:"Flip Vertical",cat:"Repeat",transform:"scaleY(-1)"},
+ {name:"Mirror",cat:"Repeat",transform:"scaleX(-1)"},
+ {name:"Soft Mask",cat:"Matte/Mask/Key",opacity:.75},
+ {name:"Circle Mask",cat:"Matte/Mask/Key",clip:"circle(45%)"},
+ {name:"Fade",cat:"Opacity/Visibility",opacity:.5},
+ {name:"Ghost",cat:"Opacity/Visibility",opacity:.3},
+ {name:"Text Shadow",cat:"Text",filter:"drop-shadow(0 0 8px #a855f7)"},
+ {name:"Glow Text",cat:"Text",filter:"brightness(1.2)"},
+ {name:"Vintage",cat:"Other",filter:"sepia(.5) contrast(1.2)"},
+ {name:"Cinematic",cat:"Other",filter:"contrast(1.25) saturate(.85)"},
+ {name:"Dream",cat:"Other",filter:"blur(.5px) brightness(1.15) saturate(1.3)"}
+];
 
-<header>
- <div class="logo">VEXORA<span>.</span></div>
- <div class="header-actions">
-  <button class="iconbtn" id="homeTop" title="Home">⌂</button>
-  <button class="iconbtn" id="projectsTop" title="Projects">▤</button>
- </div>
-</header>
+let vexoraActiveEffects = [];
+let vexoraSelectedCategory = "All";
 
-<main>
-<section id="home">
- <div class="hero">
-  <h1>VEXORA <span>VIDEO STUDIO</span></h1>
-  <p>CREATE WITHOUT LIMITS</p>
-  <div class="muted">ستۆدیۆی پیشەیی دەستکاریکردنی ڤیدیۆ</div>
-  <div class="brandline">CREATED BY H 4 M A</div>
- </div>
+const vexoraOriginalOpenTool = openTool;
 
- <h2 class="home-title">بەخێربێیت 👋</h2>
- <p class="muted">پڕۆژەیەکی نوێ دروست بکە یان بەردەوام بە لە پڕۆژەکانت.</p>
+openTool = function(tab){
+ if(tab !== "effects"){
+  vexoraOriginalOpenTool(tab);
+  return;
+ }
 
- <div class="homegrid">
-  <button class="homecard" id="newVideo">
-   <span class="big">🎬</span><strong>ڤیدیۆی نوێ</strong>
-   <small>هەڵبژاردنی ڤیدیۆ لە مۆبایل</small>
-  </button>
-  <button class="homecard" id="newPhoto">
-   <span class="big">🖼️</span><strong>وێنەی نوێ</strong>
-   <small>دەستکاری وێنە</small>
-  </button>
-  <button class="homecard" id="goProjects">
-   <span class="big">📁</span><strong>پڕۆژەکانم</strong>
-   <small>پڕۆژە پاشەکەوتکراوەکان</small>
-  </button>
-  <button class="homecard" id="goEditor">
-   <span class="big">✨</span><strong>کردنەوەی ستۆدیۆ</strong>
-   <small>چوونە ژوورەوەی دەستکاریکردن</small>
-  </button>
- </div>
+ document.querySelectorAll(".tool").forEach(b=>
+  b.classList.toggle("active",b.dataset.tab==="effects")
+ );
 
- <div class="section-head">
-  <strong>پڕۆژەکانی دواوە</strong>
-  <button class="secondary" id="seeProjects">بینینی هەموو</button>
- </div>
- <div class="project-preview" id="homeProjects">
-  <div class="muted">هێشتا پڕۆژەیەک پاشەکەوت نەکراوە.</div>
- </div>
-</section>
+ const categories=["All",...vexoraEffectCategories];
 
-<section id="editor" class="hidden">
- <div class="editor-top">
-  <button class="secondary" id="backHome">←</button>
-  <input class="project-input" id="projectName" value="VEXORA Project" aria-label="Project name">
-  <button class="primary" id="save">💾 پاشەکەوت</button>
- </div>
-
- <div class="editor-layout">
-  <div>
-   <div class="preview-wrap">
-    <div class="preview" id="preview">
-     <video id="vid" playsinline preload="metadata"></video>
-     <img id="photo" alt="">
-     <img id="overlayImg" alt="">
-     <div id="caption"></div>
-     <div id="sticker"></div>
-     <div class="empty" id="empty">▶<br>ڤیدیۆ یان وێنە هەڵبژێرە</div>
-    </div>
-   </div>
-
-   <div class="preview-controls">
-    <button class="iconbtn" id="restart">↺</button>
-    <span class="time" id="now">00:00</span>
-    <button class="playbtn" id="play">▶</button>
-    <span class="time" id="duration">00:00</span>
-   </div>
-
-   <div class="timeline">
-    <div class="timeline-head">
-     <strong>Timeline</strong>
-     <div class="timeline-actions">
-      <button class="secondary" id="split">✂️ دابڕین</button>
-      <button class="secondary" id="addMedia">＋ میدیا</button>
-     </div>
-    </div>
-    <div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div>
-    <div class="track-row">
-     <span class="track-label">Video</span>
-     <div class="track"><div class="track-clip" id="videoClip">Media</div><div class="playhead" id="playhead"></div></div>
-    </div>
-    <div class="track-row">
-     <span class="track-label">Overlay</span>
-     <div class="track"><div class="track-clip overlay" id="overlayClip" style="display:none">Overlay</div></div>
-    </div>
-    <div class="track-row">
-     <span class="track-label">Audio</span>
-     <div class="track"><div class="track-clip audio" id="audioClip" style="display:none">Audio</div></div>
-    </div>
-    <div class="track-row">
-     <span class="track-label">Text</span>
-     <div class="track"><div class="track-clip textclip" id="textClip" style="display:none">Text</div></div>
-    </div>
-    <input id="seek" type="range" min="0" max="100" value="0">
-    <div class="timeline-note" id="timelineNote">میدیا هەڵبژێرە بۆ دەستپێکردن.</div>
-   </div>
-
-   <div class="grid2" style="margin-top:10px">
-    <button class="secondary" id="chooseVideo">＋ ڤیدیۆ</button>
-    <button class="secondary" id="choosePhoto">＋ وێنە</button>
-   </div>
+ sheet("ADD EFFECTS",`
+  <div class="vex-effects-search">
+   <span>⌕</span>
+   <input id="vexEffectSearch" type="search"
+    placeholder="Search effects..." autocomplete="off">
   </div>
 
-  <div class="tool-area">
-   <div class="toolnav" id="toolnav">
-    <button class="tool active" data-tab="edit"><span>✂️</span>Edit</button>
-    <button class="tool" data-tab="audio"><span>🎵</span>Audio</button>
-    <button class="tool" data-tab="text"><span>🔤</span>Text</button>
-    <button class="tool" data-tab="effects"><span>✨</span>Effects</button>
-    <button class="tool" data-tab="overlay"><span>🗂️</span>Overlay</button>
-    <button class="tool" data-tab="captions"><span>💬</span>Captions</button>
-    <button class="tool" data-tab="filters"><span>🎨</span>Filters</button>
-    <button class="tool" data-tab="adjust"><span>☀️</span>Adjust</button>
-    <button class="tool" data-tab="stickers"><span>⭐</span>Stickers</button>
-    <button class="tool" data-tab="avatar"><span>👤</span>AI Avatar</button>
-    <button class="tool" data-tab="generate"><span>🪄</span>Generate</button>
-    <button class="tool" data-tab="ratio"><span>▣</span>Ratio</button>
-    <button class="tool" data-tab="background"><span>🌈</span>Background</button>
+  <div class="vex-effect-categories" id="vexEffectCategories">
+   ${categories.map(c=>`
+    <button class="vex-cat ${c==="All"?"selected":""}"
+     data-category="${c}">${c}</button>
+   `).join("")}
+  </div>
+
+  <div class="vex-effect-count">
+   <span>Available Effects</span>
+   <span id="vexEffectCount">${vexoraEffects.length}</span>
+  </div>
+
+  <div class="vex-effect-grid" id="vexEffectGrid"></div>
+
+  <div class="vex-active-box">
+   <div class="vex-active-title">
+    <strong>Active Effects</strong>
+    <button id="vexClearEffects">Clear All</button>
+   </div>
+   <div id="vexActiveEffects" class="vex-active-list">
+    No effects selected
    </div>
   </div>
- </div>
+ `);
 
- <div class="section-head">
-  <strong>Export</strong>
-  <span class="muted">VEXORA Studio</span>
- </div>
- <div class="grid2">
-  <button class="primary" id="exportInfo">📤 Export Video</button>
-  <button class="secondary" id="downloadImage">🖼️ وێنەی Preview</button>
- </div>
- <p class="small">Export ـی ڤیدیۆی تەواو پێویستی بە مۆتۆڕی ڕێندەرکردن هەیە. پێشبینین و پاشەکەوتکردنی پڕۆژە لەم وەشانەدا بەردەستن.</p>
-</section>
+ const style=document.createElement("style");
+ style.id="vexEffectsStyle";
+ style.textContent=`
+  .vex-effects-search{
+   display:flex;align-items:center;gap:9px;
+   background:#0c0c13;border:1px solid #414052;
+   border-radius:13px;padding:0 13px;margin:12px 0;
+   color:#c084fc;font-size:23px
+  }
+  .vex-effects-search input{
+   width:100%;background:transparent;border:0;
+   outline:0;color:white;padding:13px 0;font-size:13px
+  }
+  .vex-effect-categories{
+   display:flex;gap:7px;overflow-x:auto;
+   padding:5px 0 12px;scrollbar-width:none
+  }
+  .vex-cat{
+   flex:0 0 auto;background:#242430;color:#ddd;
+   border:1px solid #393947;border-radius:20px;
+   padding:9px 13px;font-size:11px
+  }
+  .vex-cat.selected{
+   background:#572783;border-color:#bd75ff;color:white
+  }
+  .vex-effect-count{
+   display:flex;justify-content:space-between;
+   color:#aaa;font-size:11px;margin:10px 0
+  }
+  .vex-effect-grid{
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+   gap:9px
+  }
+  .vex-effect-card{
+   min-height:75px;text-align:right;padding:12px;
+   border:1px solid #363644;border-radius:13px;
+   background:linear-gradient(145deg,#252532,#15151e);
+   color:white
+  }
+  .vex-effect-card.active{
+   border-color:#bd75ff;
+   background:linear-gradient(145deg,#462064,#25142f)
+  }
+  .vex-effect-card span{
+   display:block;font-size:19px;margin-bottom:7px
+  }
+  .vex-effect-card small{color:#aaa;font-size:10px}
+  .vex-active-box{
+   margin-top:17px;padding:12px;
+   background:#101018;border:1px solid #343442;
+   border-radius:13px
+  }
+  .vex-active-title{
+   display:flex;justify-content:space-between;
+   align-items:center;font-size:12px
+  }
+  .vex-active-title button{
+   background:#352044;color:#d8a5ff;
+   border:1px solid #70449a;border-radius:8px;
+   padding:7px 10px;font-size:10px
+  }
+  .vex-active-list{
+   display:flex;flex-wrap:wrap;gap:6px;
+   margin-top:10px;color:#999;font-size:11px
+  }
+  .vex-active-chip{
+   background:#352044;border:1px solid #70449a;
+   border-radius:20px;padding:7px 10px;color:white
+  }
+ `;
+ if(!$("vexEffectsStyle"))document.head.appendChild(style);
 
-<section id="projects" class="hidden">
- <div class="section-head">
-  <h2>📁 پڕۆژەکانم</h2>
-  <button class="secondary" id="backHomeProjects">گەڕانەوە</button>
- </div>
- <div id="projectList"></div>
-</section>
-</main>
+ function renderVexEffects(){
+  const query=$("vexEffectSearch").value.trim().toLowerCase();
 
-<div class="tool-sheet hidden" id="toolSheet">
- <div class="sheet-top">
-  <h3 id="sheetTitle">Edit</h3>
-  <button class="close-sheet" id="closeSheet">داخستن ✕</button>
- </div>
- <div id="sheetContent"></div>
-</div>
+  const filtered=vexoraEffects.filter(effect=>{
+   const categoryMatch=vexoraSelectedCategory==="All"||
+    effect.cat===vexoraSelectedCategory;
+   const searchMatch=(effect.name+" "+effect.cat)
+    .toLowerCase().includes(query);
+   return categoryMatch&&searchMatch;
+  });
 
-<div class="toast" id="toast"></div>
+  $("vexEffectCount").textContent=filtered.length;
 
-<input type="file" id="videoPicker" accept="video/*" hidden>
-<input type="file" id="photoPicker" accept="image/*" hidden>
-<input type="file" id="audioPicker" accept="audio/*" hidden>
-<input type="file" id="overlayPicker" accept="image/*" hidden>
+  $("vexEffectGrid").innerHTML=filtered.map(effect=>{
+   const active=vexoraActiveEffects.includes(effect.name);
+   return `
+    <button class="vex-effect-card ${active?"active":""}"
+     data-effect="${effect.name}">
+     <span>${active?"✓":"✧"}</span>
+     <strong>${effect.name}</strong>
+     <br><small>${effect.cat}</small>
+    </button>
+   `;
+  }).join("")||'<p class="small">No effects found.</p>';
 
-<audio id="audio" preload="metadata"></audio>
+  $("vexActiveEffects").innerHTML=
+   vexoraActiveEffects.length?
+   vexoraActiveEffects.map(name=>
+    `<span class="vex-active-chip">${name}</span>`
+   ).join(""):"No effects selected";
 
-<script>
-const $=id=>document.getElementById(id);
-const state={
- projectId:null,mediaType:null,mediaUrl:null,mediaName:"",
- audioUrl:null,audioName:"",overlayUrl:null,overlayName:"",
- splitPoints:[],textValue:"",captionValue:"",filter:"",
+  $("vexEffectGrid").querySelectorAll("[data-effect]")
+   .forEach(button=>{
+    button.onclick=()=>{
+     const name=button.dataset.effect;
+     if(vexoraActiveEffects.includes(name)){
+      vexoraActiveEffects=vexoraActiveEffects.filter(x=>x!==name);
+     }else{
+      vexoraActiveEffects.push(name);
+     }
+     applyVexEffects();
+     renderVexEffects();
+    };
+   });
+ }
+
+ function applyVexEffects(){
+  const target=state.mediaType==="video"?$("vid"):$("photo");
+  if(!state.mediaType)return;
+
+  const selected=vexoraEffects.filter(e=>
+   vexoraActiveEffects.includes(e.name)
+  );
+
+  const filters=[state.filter,...selected
+   .map(e=>e.filter).filter(Boolean)];
+
+  target.style.filter=filters.filter(Boolean).join(" ")||"none";
+  target.style.transform=selected
+   .map(e=>e.transform).filter(Boolean).join(" ")||"none";
+
+  const opacity=selected.filter(e=>e.opacity!==undefined)
+   .reduce((v,e)=>v*e.opacity,1);
+
+  target.style.opacity=opacity;
+  target.style.clipPath=selected.find(e=>e.clip)?.clip||"none";
+ }
+
+ $("vexEffectSearch").addEventListener("input",renderVexEffects);
+
+ $("vexEffectCategories").querySelectorAll("[data-category]")
+  .forEach(button=>{
+   button.onclick=()=>{
+    vexoraSelectedCategory=button.dataset.category;
+    $("vexEffectCategories").querySelectorAll(".vex-cat")
+     .forEach(b=>b.classList.toggle("selected",b===button));
+    renderVexEffects();
+   };
+  });
+
+ $("vexClearEffects").onclick=()=>{
+  vexoraActiveEffects=[];
+  applyVexEffects();
+  renderVexEffects();
+  toast("هەموو Effect ـەکان لابران.");
+ };
+
+ renderVexEffects();
 };
-let db=null;
-let toastTimer=null;
-
-function toast(message){
- const el=$("toast");
- el.textContent=message;
- el.style.display="block";
- clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>el.style.display="none",2600);
-}
-function showSection(name){
- ["home","editor","projects"].forEach(id=>$(id).classList.toggle("hidden",id!==name));
- $("toolSheet").classList.add("hidden");
- if(name==="projects")renderProjects();
- if(name==="home")renderHomeProjects();
-}
-function openEditor(){showSection("editor")}
-function formatTime(s){
- if(!Number.isFinite(s)||s<0)return"00:00";
- return String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
-}
-function updateTimeline(){
- const duration=$("vid").duration||0;
- const current=$("vid").currentTime||0;
- $("now").textContent=formatTime(current);
- $("duration").textContent=formatTime(duration);
- $("seek").value=duration?current/duration*100:0;
- $("playhead").style.left=duration?(current/duration*100)+"%":"0";
- $("timelineNote").textContent=state.mediaName||"میدیا هەڵبژێرە بۆ دەستپێکردن.";
-}
-function resetMedia(){
- $("vid").pause();
- $("vid").removeAttribute("src");
- $("vid").load();
- $("photo").removeAttribute("src");
- $("vid").style.display="none";
- $("photo").style.display="none";
- $("empty").style.display="block";
- if(state.mediaUrl)URL.revokeObjectURL(state.mediaUrl);
- state.mediaUrl=null;state.mediaType=null;state.mediaName="";
- $("videoClip").textContent="Media";
- $("videoClip").style.width="0";
- $("duration").textContent="00:00";
- $("now").textContent="00:00";
- $("seek").value=0;
- $("play").textContent="▶";
-}
-function loadMedia(file,type){
- if(!file)return;
- resetMedia();
- state.mediaUrl=URL.createObjectURL(file);
- state.mediaType=type;state.mediaName=file.name;
- if(type==="video"){
-  $("vid").src=state.mediaUrl;
-  $("vid").style.display="block";
-  $("vid").onloadedmetadata=()=>{
-   $("duration").textContent=formatTime($("vid").duration);
-   $("videoClip").textContent=file.name;
-   $("videoClip").style.width="100%";
-   $("timelineNote").textContent="ڤیدیۆ ئامادەیە · "+formatTime($("vid").duration);
-   updateTimeline();
-  };
- }else{
-  $("photo").src=state.mediaUrl;
-  $("photo").style.display="block";
-  $("videoClip").textContent=file.name;
-  $("videoClip").style.width="100%";
-  $("timelineNote").textContent="وێنە زیادکرا.";
- }
- $("empty").style.display="none";
- openEditor();
- toast("میدیا زیادکرا.");
-}
-function initDB(){
- return new Promise((resolve,reject)=>{
-  const request=indexedDB.open("VEXORA_STUDIO_DB",2);
-  request.onupgradeneeded=()=>{
-   const database=request.result;
-   if(!database.objectStoreNames.contains("projects"))
-    database.createObjectStore("projects",{keyPath:"id"});
-  };
-  request.onsuccess=()=>{db=request.result;resolve(db)};
-  request.onerror=()=>reject(request.error);
- });
-}
-function dbGetAll(){
- return new Promise((resolve,reject)=>{
-  const req=db.transaction("projects","readonly").objectStore("projects").getAll();
-  req.onsuccess=()=>resolve(req.result||[]);
-  req.onerror=()=>reject(req.error);
- });
-}
-function fileBlob(url){
- if(!url)return Promise.resolve(null);
- return fetch(url).then(r=>r.blob());
-}
-async function saveProject(){
- if(!db){toast("Database ئامادە نییە.");return}
- try{
-  const mediaData=await fileBlob(state.mediaUrl);
-  const audioData=await fileBlob(state.audioUrl);
-  const overlayData=await fileBlob(state.overlayUrl);
-  const project={
-   id:state.projectId||"vx-"+Date.now(),
-   name:$("projectName").value.trim()||"VEXORA Project",
-   mediaType:state.mediaType,mediaName:state.mediaName,mediaData,
-   audioName:state.audioName,audioData,
-   overlayName:state.overlayName,overlayData,
-   text:$("caption").textContent,sticker:$("sticker").textContent,
-   filter:state.filter,splitPoints:state.splitPoints,
-   updatedAt:Date.now()
-  };
-  const tx=db.transaction("projects","readwrite");
-  tx.objectStore("projects").put(project);
-  tx.oncomplete=()=>{
-   state.projectId=project.id;
-   toast("پڕۆژەکە پاشەکەوت کرا.");
-   renderHomeProjects();
-  };
-  tx.onerror=()=>toast("هەڵە لە پاشەکەوتکردندا.");
- }catch(e){toast("پاشەکەوتکردن سەرکەوتوو نەبوو.")}
-}
-function escapeHTML(value){
- return String(value||"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-async function renderHomeProjects(){
- if(!db)return;
- try{
-  const items=await dbGetAll();
-  if(!items.length){
-   $("homeProjects").innerHTML='<div class="muted">هێشتا پڕۆژەیەک پاشەکەوت نەکراوە.</div>';
-   return;
-  }
-  $("homeProjects").innerHTML=items.sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,3).map(p=>`
-   <div class="project-row">
-    <div><div class="project-name">${escapeHTML(p.name)}</div><div class="project-date">${escapeHTML(p.mediaName||"بەبێ میدیا")}</div></div>
-    <button class="secondary" data-open="${escapeHTML(p.id)}">کردنەوە</button>
-   </div>`).join("");
-  $("homeProjects").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProject(b.dataset.open));
- }catch(e){}
-}
-async function renderProjects(){
- if(!db)return;
- const items=await dbGetAll();
- $("projectList").innerHTML=items.length?items.sort((a,b)=>b.updatedAt-a.updatedAt).map(p=>`
-  <div class="project-preview" style="margin-bottom:10px">
-   <div class="project-name">${escapeHTML(p.name)}</div>
-   <div class="project-date">${escapeHTML(p.mediaName||"بەبێ میدیا")}</div>
-   <div class="grid2" style="margin-top:12px">
-    <button class="primary" data-open="${escapeHTML(p.id)}">کردنەوە</button>
-    <button class="secondary" data-delete="${escapeHTML(p.id)}">سڕینەوە</button>
-    <button class="secondary" data-duplicate="${escapeHTML(p.id)}">Duplicate</button>
-   </div>
-  </div>`).join(""):'<p class="muted">هیچ پڕۆژەیەک نییە.</p>';
- $("projectList").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProject(b.dataset.open));
- $("projectList").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteProject(b.dataset.delete));
- $("projectList").querySelectorAll("[data-duplicate]").forEach(b=>b.onclick=()=>duplicateProject(b.dataset.duplicate));
-}
-function openProject(id){
- const req=db.transaction("projects","readonly").objectStore("projects").get(id);
- req.onsuccess=()=>{
-  const p=req.result;if(!p)return;
-  state.projectId=p.id;
-  $("projectName").value=p.name||"VEXORA Project";
-  $("caption").textContent=p.text||"";
-  $("sticker").textContent=p.sticker||"";
-  state.splitPoints=p.splitPoints||[];
-  state.filter=p.filter||"";
-  if(p.mediaData){
-   const f=new File([p.mediaData],p.mediaName||"media",{type:p.mediaData.type});
-   loadMedia(f,p.mediaType||"video");
-  }else{resetMedia();openEditor()}
-  if(p.audioData){
-   const f=new File([p.audioData],p.audioName||"audio",{type:p.audioData.type});
-   setAudio(f);
-  }
-  if(p.overlayData){
-   const f=new File([p.overlayData],p.overlayName||"overlay",{type:p.overlayData.type});
-   setOverlay(f);
-  }
-  toast("پڕۆژەکە کرایەوە.");
- };
-}
-function deleteProject(id){
- const tx=db.transaction("projects","readwrite");
- tx.objectStore("projects").delete(id);
- tx.oncomplete=()=>{
-  if(state.projectId===id)state.projectId=null;
-  toast("پڕۆژەکە سڕایەوە.");
-  renderProjects();renderHomeProjects();
- };
-}
-async function duplicateProject(id){
- const req=db.transaction("projects","readonly").objectStore("projects").get(id);
- req.onsuccess=()=>{
-  const p=req.result;if(!p)return;
-  const copy={...p,id:"vx-"+Date.now(),name:p.name+" Copy",updatedAt:Date.now()};
-  const tx=db.transaction("projects","readwrite");
-  tx.objectStore("projects").put(copy);
-  tx.oncomplete=()=>{toast("کۆپی پڕۆژە دروستکرا.");renderProjects();renderHomeProjects()};
- };
-}
-function setAudio(file){
- if(!file)return;
- if(state.audioUrl)URL.revokeObjectURL(state.audioUrl);
- state.audioUrl=URL.createObjectURL(file);state.audioName=file.name;
- $("audio").src=state.audioUrl;
- $("audioClip").style.display="flex";
- $("audioClip").style.width="100%";
- $("audioClip").textContent=file.name;
- toast("دەنگ زیادکرا.");
-}
-function setOverlay(file){
- if(!file)return;
- if(state.overlayUrl)URL.revokeObjectURL(state.overlayUrl);
- state.overlayUrl=URL.createObjectURL(file);state.overlayName=file.name;
- $("overlayImg").src=state.overlayUrl;
- $("overlayClip").style.display="flex";
- $("overlayClip").style.width="100%";
- $("overlayClip").textContent=file.name;
- toast("Overlay زیادکرا.");
-}
-function updateFilters(){
- const filter=state.filter;
- const target=state.mediaType==="video"?$("vid"):$("photo");
- target.style.filter=filter;
-}
-function addSplit(){
- if(state.mediaType!=="video"){toast("بۆ دابڕین ڤیدیۆ هەڵبژێرە.");return}
- const t=$("vid").currentTime;
- if(t<=0||t>=$("vid").duration){toast("کاتێکی دروست بۆ دابڕین هەڵبژێرە.");return}
- state.splitPoints.push(t);
- state.splitPoints.sort((a,b)=>a-b);
- $("timelineNote").textContent="نیشانەی دابڕین زیادکرا لە "+formatTime(t);
- toast("نیشانەی دابڕین زیادکرا.");
-}
-function sheet(title,html){
- $("sheetTitle").textContent=title;
- $("sheetContent").innerHTML=html;
- $("toolSheet").classList.remove("hidden");
-}
-function openTool(tab){
- document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
- const sheets={
- edit:`<h3>✂️ دەستکاری</h3>
- <div class="field"><label>خێرایی پخشکردن</label><select id="speed"><option value=".5">0.5x</option><option value=".75">0.75x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></div>
- <div class="grid2"><div class="field"><label>Trim Start</label><input type="number" id="trimStart" min="0" value="0"></div><div class="field"><label>Trim End</label><input type="number" id="trimEnd" min="0" value="0"></div></div>
- <div class="grid2"><button class="primary" id="applyTrim">جێبەجێکردنی Trim</button><button class="secondary" id="resetTrim">Reset</button></div>
- <p class="small">Trim لە پێشبینین سنووری پخشکردن دیاری دەکات.</p>`,
- audio:`<h3>🎵 دەنگ</h3>
- <button class="primary" id="pickAudio">＋ زیادکردنی فایلێکی دەنگ</button>
- <audio id="audioPreview" controls style="width:100%;margin-top:12px"></audio>
- <div class="field"><label>دەنگی فایل <span id="audioVolN">100%</span></label><input type="range" id="audioVol" min="0" max="100" value="100"></div>
- <div class="field"><label>دەنگی ڤیدیۆ <span id="videoVolN">100%</span></label><input type="range" id="videoVol" min="0" max="100" value="100"></div>
- <button class="secondary" id="removeAudio">لابردنی دەنگ</button>`,
- text:`<h3>🔤 زیادکردنی دەق</h3>
- <div class="field"><label>دەقەکەت</label><input type="text" id="textInput" placeholder="دەقەکەت بنووسە"></div>
- <div class="field"><label>قەبارە <span id="textSizeN">25px</span></label><input type="range" id="textSize" min="12" max="60" value="25"></div>
- <div class="field"><label>ڕەنگ</label><input type="color" id="textColor" value="#ffffff"></div>
- <div class="grid2"><button class="primary" id="addText">زیادکردنی دەق</button><button class="secondary" id="clearText">سڕینەوە</button></div>`,
- effects:`<h3>✨ کاریگەرییەکان</h3>
- <div class="toggle"><span>Glow</span><input type="checkbox" id="glow"></div>
- <div class="toggle"><span>Shake</span><input type="checkbox" id="shake"></div>
- <div class="toggle"><span>Blur</span><input type="checkbox" id="blur"></div>
- <div class="field"><label>هێزی Glow <span id="glowN">50%</span></label><input type="range" id="glowPower" min="0" max="100" value="50"></div>`,
- overlay:`<h3>🗂️ Overlay</h3>
- <button class="primary" id="pickOverlay">＋ زیادکردنی وێنەی سەرەوە</button>
- <button class="secondary" id="removeOverlay" style="margin-right:6px">لابردن</button>
- <p class="small">وێنەی زیادکراو لەسەر پێشبینینی ڤیدیۆ پیشان دەدرێت.</p>`,
- captions:`<h3>💬 ژێرنووس</h3>
- <div class="field"><label>دەقی ژێرنووس</label><input type="text" id="captionInput" placeholder="ژێرنووس بنووسە"></div>
- <button class="primary" id="applyCaption">دانانی ژێرنووس</button>
- <button class="secondary" id="clearCaption">سڕینەوە</button>
- <p class="small">ژێرنووسی دەستی بەردەستە؛ ژێرنووسی ئۆتۆماتیکی پێویستی بە AI هەیە.</p>`,
- filters:`<h3>🎨 فلتەر</h3>
- <div class="grid3">
- <button class="option" data-filter="">Original</button>
- <button class="option" data-filter="saturate(1.6) contrast(1.1)">Vivid</button>
- <button class="option" data-filter="grayscale(1)">B&W</button>
- <button class="option" data-filter="sepia(.35)">Warm</button>
- <button class="option" data-filter="hue-rotate(15deg)">Cool</button>
- <button class="option" data-filter="contrast(1.3) saturate(.8)">Cinema</button>
- </div>`,
- adjust:`<h3>☀️ ڕێکخستن</h3>
- <div class="field"><label>Brightness <span id="brightN">100%</span></label><input type="range" id="brightness" min="0" max="200" value="100"></div>
- <div class="field"><label>Contrast <span id="contrastN">100%</span></label><input type="range" id="contrast" min="0" max="200" value="100"></div>
- <div class="field"><label>Saturation <span id="saturateN">100%</span></label><input type="range" id="saturate" min="0" max="200" value="100"></div>
- <div class="field"><label>Blur <span id="blurN">0px</span></label><input type="range" id="blurAdjust" min="0" max="10" value="0"></div>
- <button class="secondary" id="resetAdjust">Reset Adjust</button>`,
- stickers:`<h3>⭐ Sticker</h3>
- <div class="grid3">
- <button class="option stickerBtn" data-sticker="⭐">⭐</button>
- <button class="option stickerBtn" data-sticker="🔥">🔥</button>
- <button class="option stickerBtn" data-sticker="❤️">❤️</button>
- <button class="option stickerBtn" data-sticker="⚡">⚡</button>
- <button class="option stickerBtn" data-sticker="🚗">🚗</button>
- <button class="option stickerBtn" data-sticker="👑">👑</button>
- </div><button class="secondary" id="clearSticker" style="margin-top:10px">سڕینەوە</button>`,
- avatar:`<h3>👤 AI Avatar</h3><p class="small">دروستکردنی AI Avatar پێویستی بە API و Backend هەیە. ڕووکاری بەشەکە ئامادەیە، بەڵام خزمەتگوزاری AI پێویستی بە پێکهاتەی سێرڤەر هەیە.</p><button class="secondary" id="avatarInfo">زانیاری زیاتر</button>`,
- generate:`<h3>🪄 Generate Media</h3><p class="small">دروستکردنی وێنە و ڤیدیۆ بە AI پێویستی بە API و Backend هەیە.</p><button class="secondary" id="generateInfo">زانیاری زیاتر</button>`,
- ratio:`<h3>▣ Aspect Ratio</h3>
- <div class="grid2">
- <button class="option" data-ratio="9/16">9:16 Story</button>
- <button class="option" data-ratio="16/9">16:9 YouTube</button>
- <button class="option" data-ratio="1/1">1:1 Square</button>
- <button class="option" data-ratio="4/5">4:5 Portrait</button>
- <button class="option" data-ratio="4/3">4:3 Classic</button>
- </div>`,
- background:`<h3>🌈 پاشبنەما</h3>
- <div class="field"><label>ڕەنگی پاشبنەما</label><input type="color" id="backgroundColor" value="#101018"></div>
- <div class="field"><label>ڕەنگی دەق</label><input type="color" id="backgroundText" value="#ffffff"></div>
- <button class="secondary" id="resetBackground">Reset Background</button>`
- };
- sheet(tab.toUpperCase(),sheets[tab]||sheets.edit);
- bindSheet(tab);
-}
-function bindSheet(tab){
- const on=(id,event,fn)=>{const el=$(id);if(el)el.addEventListener(event,fn)};
- if(tab==="edit"){
-  on("speed","change",e=>$("vid").playbackRate=Number(e.target.value));
-  on("applyTrim","click",()=>{
-   const v=$("vid"),start=Number($("trimStart").value)||0,end=Number($("trimEnd").value)||v.duration;
-   if(state.mediaType!=="video"||!Number.isFinite(v.duration)||start>=end||end>v.duration){toast("کاتی Trim بە دروستی دابنێ.");return}
-   v.dataset.trimStart=start;v.dataset.trimEnd=end;v.currentTime=start;toast("Trim Preview ئامادەیە.");
-  });
-  on("resetTrim","click",()=>{$("vid").dataset.trimStart="0";$("vid").dataset.trimEnd="";$("trimStart").value=0;$("trimEnd").value=Math.floor($("vid").duration||0);toast("Trim Reset کرا.")});
- }
- if(tab==="audio"){
-  on("pickAudio","click",()=>$("audioPicker").click());
-  on("audioVol","input",e=>{ $("audio").volume=e.target.value/100;$("audioVolN").textContent=e.target.value+"%";});
-  on("videoVol","input",e=>{ $("vid").volume=e.target.value/100;$("videoVolN").textContent=e.target.value+"%";});
-  on("removeAudio","click",()=>{
-   $("audio").pause();$("audio").removeAttribute("src");
-   if(state.audioUrl)URL.revokeObjectURL(state.audioUrl);
-   state.audioUrl=null;state.audioName="";
-   $("audioClip").style.display="none";toast("دەنگ لابرا.");
-  });
-  if(state.audioUrl)$("audioPreview").src=state.audioUrl;
- }
- if(tab==="text"){
-  on("textSize","input",e=>{$("textSizeN").textContent=e.target.value+"px";$("caption").style.fontSize=e.target.value+"px"});
-  on("addText","click",()=>{
-   state.textValue=$("textInput").value;
-   $("caption").textContent=state.textValue;
-   $("caption").style.fontSize=$("textSize").value+"px";
-   $("caption").style.color=$("textColor").value;
-   $("textClip").style.display=state.textValue?"flex":"none";
-   $("textClip").style.width=state.textValue?"100%":"0";
-   $("textClip").textContent=state.textValue||"Text";
-   toast("دەق زیادکرا.");
-  });
-  on("clearText","click",()=>{$("caption").textContent="";state.textValue="";$("textClip").style.display="none"});
- }
- if(tab==="effects"){
-  const apply=()=>{
-   const target=state.mediaType==="video"?$("vid"):$("photo");
-   target.classList.toggle("glow",$("glow").checked);
-   target.classList.toggle("shake",$("shake").checked);
-   target.classList.toggle("blur",$("blur").checked);
-  };
-  ["glow","shake","blur"].forEach(id=>on(id,"change",apply));
-  on("glowPower","input",e=>$("glowN").textContent=e.target.value+"%");
- }
- if(tab==="overlay"){
-  on("pickOverlay","click",()=>$("overlayPicker").click());
-  on("removeOverlay","click",()=>{
-   $("overlayImg").removeAttribute("src");
-   if(state.overlayUrl)URL.revokeObjectURL(state.overlayUrl);
-   state.overlayUrl=null;state.overlayName="";
-   $("overlayClip").style.display="none";toast("Overlay لابرا.");
-  });
- }
- if(tab==="captions"){
-  on("applyCaption","click",()=>{
-   state.captionValue=$("captionInput").value;
-   $("caption").textContent=state.captionValue;
-   $("textClip").style.display=state.captionValue?"flex":"none";
-   $("textClip").style.width=state.captionValue?"100%":"0";
-   $("textClip").textContent="Caption";
-   toast("ژێرنووس زیادکرا.");
-  });
-  on("clearCaption","click",()=>{$("caption").textContent="";state.captionValue="";$("textClip").style.display="none"});
- }
- if(tab==="filters"){
-  document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{
-   state.filter=b.dataset.filter;
-   updateFilters();
-   document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));
-  });
- }
- if(tab==="adjust"){
-  const update=()=>{
-   const target=state.mediaType==="video"?$("vid"):$("photo");
-   target.style.filter=`${state.filter} brightness(${$("brightness").value}%) contrast(${$("contrast").value}%) saturate(${$("saturate").value}%) blur(${$("blurAdjust").value}px)`;
-   $("brightN").textContent=$("brightness").value+"%";
-   $("contrastN").textContent=$("contrast").value+"%";
-   $("saturateN").textContent=$("saturate").value+"%";
-   $("blurN").textContent=$("blurAdjust").value+"px";
-  };
-  ["brightness","contrast","saturate","blurAdjust"].forEach(id=>on(id,"input",update));
-  on("resetAdjust","click",()=>{
-   $("brightness").value=100;$("contrast").value=100;$("saturate").value=100;$("blurAdjust").value=0;update();
-  });
- }
- if(tab==="stickers"){
-  document.querySelectorAll(".stickerBtn").forEach(b=>b.onclick=()=>{$("sticker").textContent=b.dataset.sticker;toast("Sticker زیادکرا.")});
-  on("clearSticker","click",()=>{$("sticker").textContent=""});
- }
- if(tab==="avatar")on("avatarInfo","click",()=>toast("AI Avatar پێویستی بە API و Backend هەیە."));
- if(tab==="generate")on("generateInfo","click",()=>toast("Generate Media پێویستی بە API و Backend هەیە."));
- if(tab==="ratio"){
-  document.querySelectorAll("[data-ratio]").forEach(b=>b.onclick=()=>{
-   $("preview").style.aspectRatio=b.dataset.ratio;
-   document.querySelectorAll("[data-ratio]").forEach(x=>x.classList.toggle("active",x===b));
-  });
- }
- if(tab==="background"){
-  on("backgroundColor","input",e=>$("preview").style.background=e.target.value);
-  on("backgroundText","input",e=>$("caption").style.color=e.target.value);
-  on("resetBackground","click",()=>{
-   $("preview").style.background="#101018";$("caption").style.color="#fff";
-   $("backgroundColor").value="#101018";$("backgroundText").value="#ffffff";
-  });
- }
-}
-function bindEvents(){
- $("newVideo").onclick=()=>$("videoPicker").click();
- $("newPhoto").onclick=()=>$("photoPicker").click();
- $("chooseVideo").onclick=()=>$("videoPicker").click();
- $("choosePhoto").onclick=()=>$("photoPicker").click();
- $("addMedia").onclick=()=>$("videoPicker").click();
- $("videoPicker").onchange=e=>{loadMedia(e.target.files[0],"video");e.target.value=""};
- $("photoPicker").onchange=e=>{loadMedia(e.target.files[0],"photo");e.target.value=""};
- $("audioPicker").onchange=e=>{setAudio(e.target.files[0]);e.target.value=""};
- $("overlayPicker").onchange=e=>{setOverlay(e.target.files[0]);e.target.value=""};
-
- $("homeTop").onclick=()=>showSection("home");
- $("projectsTop").onclick=()=>showSection("projects");
- $("goProjects").onclick=()=>showSection("projects");
- $("seeProjects").onclick=()=>showSection("projects");
- $("goEditor").onclick=openEditor;
- $("backHome").onclick=()=>showSection("home");
- $("backHomeProjects").onclick=()=>showSection("home");
- $("save").onclick=saveProject;
- $("closeSheet").onclick=()=>$("toolSheet").classList.add("hidden");
-
- document.querySelectorAll(".tool").forEach(b=>b.onclick=()=>openTool(b.dataset.tab));
-
- $("play").onclick=()=>{
-  if(state.mediaType!=="video"){toast("سەرەتا ڤیدیۆ هەڵبژێرە.");return}
-  const v=$("vid");
-  if(v.paused){
-   v.play().then(()=>$("play").textContent="Ⅱ").catch(()=>toast("پخشکردن نەکرا."));
-  }else{v.pause();$("play").textContent="▶"}
- };
- $("restart").onclick=()=>{
-  if(state.mediaType==="video"){$("vid").currentTime=0;$("vid").play();$("play").textContent="Ⅱ"}
- };
- $("vid").ontimeupdate=()=>{
-  updateTimeline();
-  const end=Number($("vid").dataset.trimEnd);
-  if(end&&$("vid").currentTime>=end){
-   $("vid").pause();
-   $("vid").currentTime=Number($("vid").dataset.trimStart)||0;
-   $("play").textContent="▶";
-  }
- };
- $("vid").onended=()=>$("play").textContent="▶";
- $("seek").oninput=e=>{
-  if(state.mediaType==="video"&&Number.isFinite($("vid").duration)){
-   $("vid").currentTime=$("vid").duration*Number(e.target.value)/100;
-  }
- };
- $("split").onclick=addSplit;
-
- $("exportInfo").onclick=()=>toast("Export ـی ڤیدیۆی تەواو پێویستی بە Render Engine هەیە.");
- $("downloadImage").onclick=()=>{
-  const media=state.mediaType==="video"?$("vid"):$("photo");
-  if(!state.mediaType){toast("سەرەتا میدیا هەڵبژێرە.");return}
-  const w=media.videoWidth||media.naturalWidth,h=media.videoHeight||media.naturalHeight;
-  if(!w||!h){toast("میدیاکە ئامادە نییە.");return}
-  const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
-  const ctx=canvas.getContext("2d");
-  try{
-   ctx.drawImage(media,0,0,w,h);
-   const a=document.createElement("a");a.download="VEXORA-Preview.png";
-   a.href=canvas.toDataURL("image/png");a.click();
-  }catch(e){toast("نەتوانرا وێنەکە دابەزێندرێت.")}
- };
-}
-initDB().then(()=>{
- bindEvents();
- renderHomeProjects();
-}).catch(()=>{
- bindEvents();
- toast("کێشەی پاشەکەوتکردن هەیە.");
-});
-</script>
-<div class="footer">VEXORA VIDEO STUDIO · CREATED BY H 4 M A · © 2026</div>
-</body>
-</html>
