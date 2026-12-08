@@ -3,562 +3,387 @@
 <html lang="ku" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>VEXORA VIDEO STUDIO</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#090910;color:white;
- font-family:Arial,sans-serif;
-}
-button,input,select{font:inherit}
-button{
- border:0;border-radius:12px;padding:12px;
- background:#252536;color:white;cursor:pointer;
-}
-button:active{transform:scale(.97)}
-header{
- display:flex;justify-content:space-between;
- align-items:center;padding:15px;
- background:#11111c;border-bottom:1px solid #29293a;
-}
-.logo{font-size:21px;font-weight:bold;color:#b68cff}
-.logo small{display:block;font-size:10px;letter-spacing:3px}
-#home,#editor{padding:16px}
-.hero{
- background:linear-gradient(135deg,#211438,#101020);
- border:1px solid #39304f;border-radius:20px;
- padding:25px;text-align:center;margin-bottom:18px;
-}
-.hero h1{color:#c49aff}
-.primary{background:#8b4dff;color:white}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.action{
- background:#171724;padding:20px 10px;
- border:1px solid #29293c;text-align:center;
- border-radius:15px;
-}
-.action span{display:block;font-size:25px;margin-bottom:9px}
-.section-title{font-weight:bold;margin:22px 0 12px}
+body{margin:0;background:#090910;color:#fff;font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;color:white;border:0}
+header{height:64px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;background:#11111c;border-bottom:1px solid #29293a}
+.logo{font-size:21px;font-weight:900;letter-spacing:2px;color:#b78cff}
+.logo small{display:block;font-size:9px;letter-spacing:4px;color:#aaa}
+.lang{background:#29243a;padding:9px 13px;border-radius:10px}
+.page{padding:16px;max-width:850px;margin:auto}
+.hero{text-align:center;padding:28px 10px}
+.hero h1{font-size:34px;margin:10px;color:#bd91ff}
+.hero p{color:#aaa}
+.primary{background:linear-gradient(120deg,#793dce,#a45df4);padding:15px;border-radius:13px;font-weight:bold}
+.secondary{background:#222232;padding:14px;border-radius:13px}
+.home-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.section-title{font-size:17px;margin:25px 0 12px}
+.project{background:#171724;padding:16px;border-radius:12px;color:#aaa}
 #editor{display:none}
-.top-tools{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
-.top-tools button{white-space:nowrap}
-.preview{
- background:#000;border:1px solid #343444;
- border-radius:15px;overflow:hidden;
- position:relative;min-height:220px;
- display:flex;align-items:center;justify-content:center;
-}
-#videoPreview,#imagePreview{
- display:none;width:100%;max-height:390px;
- object-fit:contain;
-}
-#textOverlay{
- position:absolute;top:45%;left:0;width:100%;
- text-align:center;font-size:27px;font-weight:bold;
- color:white;text-shadow:0 2px 8px black;
- pointer-events:none;
-}
-#stickerOverlay{
- position:absolute;top:15%;left:10%;font-size:38px;
- pointer-events:none;
-}
-.preview-controls{
- display:flex;justify-content:center;gap:10px;
- padding:12px;
-}
-.timeline{
- background:#151520;border-radius:14px;
- padding:14px;margin-top:15px;
-}
-.track{
- background:#252538;border-radius:8px;
- padding:12px;margin-top:9px;
- min-height:42px;overflow:hidden;
-}
-.track span{color:#c49aff}
-#timeLabel{font-size:12px;color:#aaa}
-.tools-grid{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:9px;margin-top:14px;
-}
-.tool{
- background:#191927;border:1px solid #303044;
- padding:15px 5px;text-align:center;
-}
-.tool span{display:block;font-size:22px;margin-bottom:6px}
-.panel{
- background:#171724;border:1px solid #343448;
- border-radius:15px;padding:15px;margin-top:15px;
-}
-.panel h3{margin-top:0;color:#c49aff}
-.panel button{margin:4px}
-.panel input[type=range]{width:100%;accent-color:#a66aff}
-.panel input[type=text],.panel select{
- width:100%;padding:12px;border-radius:9px;
- background:#28283a;color:white;border:1px solid #44445a;
- margin:7px 0;
-}
-.small{font-size:12px;color:#aaa}
-.back{background:#343448}
-.hidden{display:none!important}
-footer{text-align:center;color:#777;padding:25px;font-size:12px}
+.preview-wrap{background:#000;border:1px solid #333;border-radius:14px;padding:10px}
+.preview{position:relative;margin:auto;width:100%;max-width:520px;aspect-ratio:16/9;background:#181827;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.preview video,.preview img{width:100%;height:100%;object-fit:contain;display:none}
+#textOverlay,#stickerOverlay{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);z-index:5;font-weight:bold;text-shadow:2px 2px 5px #000;white-space:pre-wrap;text-align:center;max-width:90%;pointer-events:none}
+#stickerOverlay{top:65%;font-size:40px}
+#imageOverlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;display:none;pointer-events:none}
+.timeline{background:#171724;border-radius:12px;padding:12px;margin-top:12px}
+.track{height:34px;background:#29243b;border-radius:7px;margin:7px 0;padding:8px;font-size:12px;color:#cbb4ff;overflow:hidden}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.controls button{background:#29243b;padding:10px 13px;border-radius:9px}
+.tools-grid{display:flex;gap:9px;overflow-x:auto;white-space:nowrap;padding:12px 2px 16px;scrollbar-width:thin;direction:rtl}
+.tool{flex:0 0 88px;background:#191925;border:1px solid #303044;border-radius:12px;padding:12px 5px;text-align:center;font-size:12px}
+.tool span{display:block;font-size:23px;margin-bottom:7px}
+.tool.active{background:#39265a;border-color:#a66bff}
+.panel{background:#171724;border:1px solid #303044;border-radius:13px;padding:15px;margin-top:8px;min-height:115px}
+.panel h3{margin:0 0 14px;color:#c49aff}
+.panel label{display:block;color:#ccc;font-size:13px;margin:13px 0 6px}
+.panel input[type=range]{width:100%;accent-color:#a66bff}
+.panel input[type=text],.panel textarea,.panel select{width:100%;padding:11px;border:1px solid #39394c;border-radius:9px;background:#0d0d16;color:white}
+.panel button{background:#7943bd;padding:11px 14px;border-radius:9px;margin:6px 4px 0 0}
+.hint{color:#999;font-size:12px;line-height:1.6}
+.back{background:#29243a;padding:9px 13px;border-radius:9px}
+#fileVideo,#filePhoto,#fileOverlay,#fileAudio{display:none}
+footer{text-align:center;color:#777;font-size:11px;padding:25px}
 </style>
 </head>
-
 <body>
-
 <header>
- <div class="logo">VEXORA <small>VIDEO STUDIO</small></div>
- <button onclick="changeLanguage()" id="langBtn">English</button>
+ <div class="logo">VEXORA<small>VIDEO STUDIO</small></div>
+ <button class="lang" id="langBtn">EN</button>
 </header>
 
-<section id="home">
+<main id="home" class="page">
  <div class="hero">
   <h1>VEXORA</h1>
-  <h2>CREATE WITHOUT LIMITS</h2>
-  <p>Your Creative World Starts Here</p>
+  <h2>VIDEO STUDIO</h2>
+  <p>دروستکردن، دەستکاریکردن، داهێنان</p>
+  <p class="hint">CREATE WITHOUT LIMITS</p>
  </div>
-
- <div class="actions">
-  <button class="action" onclick="pickVideo()">
-   <span>🎬</span>New Video
-  </button>
-  <button class="action" onclick="pickPhoto()">
-   <span>🖼️</span>New Photo
-  </button>
-  <button class="action" onclick="openEditor()">
-   <span>✂️</span>Open Editor
-  </button>
-  <button class="action" onclick="showProjects()">
-   <span>📁</span>My Projects
-  </button>
+ <div class="home-actions">
+  <button class="primary" id="newVideo">＋ New Video</button>
+  <button class="secondary" id="newPhoto">▧ New Photo</button>
+  <button class="secondary" id="openEditor">✂️ Open Editor</button>
+  <button class="secondary" id="projectsBtn">📁 My Projects</button>
  </div>
+ <h3 class="section-title">My Projects</h3>
+ <div class="project" id="projectList">هیچ پڕۆژەیەک تۆمار نەکراوە.</div>
+ <footer>CREATED BY H 4 M A · © 2026 VEXORA</footer>
+</main>
 
- <div class="section-title">Your Creative Studio</div>
- <p class="small">Edit • Effects • Audio • Text • Layers</p>
-</section>
+<main id="editor" class="page">
+ <button class="back" id="backHome">← گەڕانەوە</button>
+ <h3>VEXORA EDITOR</h3>
 
-<section id="editor">
-
- <div class="top-tools">
-  <button class="back" onclick="goHome()">← Home</button>
-  <button onclick="pickVideo()">＋ Video</button>
-  <button onclick="pickPhoto()">＋ Photo</button>
-  <button onclick="pickOverlay()">＋ Overlay</button>
-  <button onclick="pickAudio()">♫ Audio</button>
- </div>
-
- <div class="section-title">VIDEO PREVIEW</div>
-
- <div class="preview" id="preview">
-  <video id="videoPreview" playsinline controls></video>
-  <img id="imagePreview" alt="Image preview">
-  <div id="textOverlay"></div>
-  <div id="stickerOverlay"></div>
-  <div id="emptyPreview">🎬<br>Choose your media</div>
- </div>
-
- <div class="preview-controls">
-  <button onclick="playMedia()">▶ Play</button>
-  <button onclick="pauseMedia()">Ⅱ Pause</button>
-  <button onclick="resetMedia()">↺ Reset</button>
+ <div class="preview-wrap">
+  <div class="preview" id="preview">
+   <video id="video" playsinline></video>
+   <img id="photo" alt="Preview">
+   <img id="imageOverlay" alt="">
+   <div id="textOverlay"></div>
+   <div id="stickerOverlay"></div>
+   <span id="emptyText" class="hint">New Video یان New Photo هەڵبژێرە</span>
+  </div>
+  <div class="controls">
+   <button id="playBtn">▶ Play</button>
+   <button id="pauseBtn">Ⅱ Pause</button>
+   <button id="restartBtn">↺ Restart</button>
+  </div>
  </div>
 
  <div class="timeline">
-  <b>⏱ Timeline</b>
-  <div id="timeLabel">00:00 / 00:00</div>
-  <div class="track"><span>🎥 Main Media</span><div id="mainTrack">No media selected</div></div>
-  <div class="track"><span>🖼 Overlay</span><div id="overlayTrack">Empty layer</div></div>
-  <div class="track"><span>🔤 Text</span><div id="textTrack">Empty layer</div></div>
-  <div class="track"><span>♫ Audio</span><div id="audioTrack">Empty layer</div></div>
+  <b>Timeline</b>
+  <div class="track" id="mainTrack">🎬 Main Media</div>
+  <div class="track" id="overlayTrack">▧ Overlay</div>
+  <div class="track" id="textTrack">T Text</div>
+  <div class="track" id="audioTrack">♫ Audio</div>
+  <div class="hint" id="timeInfo">00:00</div>
  </div>
 
- <div class="section-title">EDITING TOOLS</div>
-
- <div class="tools-grid">
-  <button class="tool" onclick="showTool('edit')"><span>✂️</span>Edit</button>
-  <button class="tool" onclick="showTool('audio')"><span>🎵</span>Audio</button>
-  <button class="tool" onclick="showTool('text')"><span>🔤</span>Text</button>
-  <button class="tool" onclick="showTool('effects')"><span>✨</span>Effects</button>
-  <button class="tool" onclick="showTool('overlay')"><span>🖼️</span>Overlay</button>
-  <button class="tool" onclick="showTool('captions')"><span>💬</span>Captions</button>
-  <button class="tool" onclick="showTool('filters')"><span>🎨</span>Filters</button>
-  <button class="tool" onclick="showTool('adjust')"><span>⚙️</span>Adjust</button>
-  <button class="tool" onclick="showTool('stickers')"><span>⭐</span>Stickers</button>
-  <button class="tool" onclick="showTool('avatar')"><span>👤</span>AI Avatar</button>
-  <button class="tool" onclick="showTool('generate')"><span>🤖</span>Generate Media</button>
-  <button class="tool" onclick="showTool('ratio')"><span>📐</span>Aspect Ratio</button>
-  <button class="tool" onclick="showTool('background')"><span>🌈</span>Background</button>
-  <button class="tool" onclick="showTool('keyframe')"><span>◆</span>Keyframe</button>
+ <h3 class="section-title">Editing Tools</h3>
+ <div class="tools-grid" id="toolsGrid">
+  <button class="tool active" data-tool="edit"><span>✂️</span>Edit</button>
+  <button class="tool" data-tool="audio"><span>♫</span>Audio</button>
+  <button class="tool" data-tool="text"><span>🔤</span>Text</button>
+  <button class="tool" data-tool="effects"><span>✨</span>Effects</button>
+  <button class="tool" data-tool="overlay"><span>▧</span>Overlay</button>
+  <button class="tool" data-tool="captions"><span>💬</span>Captions</button>
+  <button class="tool" data-tool="filters"><span>🎨</span>Filters</button>
+  <button class="tool" data-tool="adjust"><span>☀️</span>Adjust</button>
+  <button class="tool" data-tool="stickers"><span>⭐</span>Stickers</button>
+  <button class="tool" data-tool="ratio"><span>▣</span>Ratio</button>
+  <button class="tool" data-tool="background"><span>🖼️</span>Background</button>
+  <button class="tool" data-tool="keyframe"><span>◆</span>Keyframe</button>
+  <button class="tool" data-tool="speed"><span>⏩</span>Speed</button>
+  <button class="tool" data-tool="export"><span>⬇️</span>Export</button>
  </div>
 
- <div id="toolPanel" class="panel">
-  <h3>VEXORA Editor</h3>
-  <p class="small">Choose a tool to start editing.</p>
- </div>
+ <section class="panel" id="toolPanel"></section>
+ <footer>VEXORA VIDEO STUDIO · CREATED BY H 4 M A</footer>
+</main>
 
- <button class="primary" style="width:100%;margin-top:16px"
- onclick="exportProject()">Export Project</button>
-
-</section>
-
-<footer>
- VEXORA VIDEO STUDIO<br>
- CREATED BY H 4 M A<br>
- © 2026 VEXORA
-</footer>
-
-<input id="fileVideo" type="file" accept="video/*" hidden>
-<input id="filePhoto" type="file" accept="image/*" hidden>
-<input id="fileOverlay" type="file" accept="image/*,video/*" hidden>
-<input id="fileAudio" type="file" accept="audio/*" hidden>
+<input id="fileVideo" type="file" accept="video/*">
+<input id="filePhoto" type="file" accept="image/*">
+<input id="fileOverlay" type="file" accept="image/*">
+<input id="fileAudio" type="file" accept="audio/*">
+<audio id="audio"></audio>
 
 <script>
 const $=id=>document.getElementById(id);
+const video=$('video'),photo=$('photo'),audio=$('audio');
+let videoURL='',photoURL='',audioURL='',overlayURL='';
+let mediaType='',currentTool='edit',splitPoint=null;
+let textValue='',stickerValue='';
 
-let currentMedia=null;
-let overlayURL=null;
-let audioURL=null;
-let currentLanguage='ku';
-let selectedFilter='none';
-
-function pickVideo(){
- $('fileVideo').click();
-}
-function pickPhoto(){
- $('filePhoto').click();
-}
-function pickOverlay(){
- $('fileOverlay').click();
-}
-function pickAudio(){
- $('fileAudio').click();
-}
-
-function openEditor(){
+function showEditor(){
  $('home').style.display='none';
  $('editor').style.display='block';
+ showTool('edit');
 }
-function goHome(){
+function showHome(){
+ video.pause();audio.pause();
  $('editor').style.display='none';
  $('home').style.display='block';
 }
-
-function loadMedia(file,type){
- if(!file)return;
- const url=URL.createObjectURL(file);
- currentMedia=url;
- openEditor();
-
- $('emptyPreview').style.display='none';
- $('videoPreview').style.display='none';
- $('imagePreview').style.display='none';
-
- if(type==='video'){
-  $('videoPreview').src=url;
-  $('videoPreview').style.display='block';
-  $('mainTrack').textContent=file.name;
- }else{
-  $('imagePreview').src=url;
-  $('imagePreview').style.display='block';
-  $('mainTrack').textContent=file.name;
- }
-}
+$('newVideo').addEventListener('click',()=> $('fileVideo').click());
+$('newPhoto').addEventListener('click',()=> $('filePhoto').click());
+$('openEditor').addEventListener('click',showEditor);
+$('backHome').addEventListener('click',showHome);
+$('projectsBtn').addEventListener('click',()=>{
+ $('projectList').textContent=localStorage.getItem('vexora-project')||'هیچ پڕۆژەیەک تۆمار نەکراوە.';
+});
 
 $('fileVideo').addEventListener('change',e=>{
- loadMedia(e.target.files[0],'video');
+ const file=e.target.files[0];if(!file)return;
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ videoURL=URL.createObjectURL(file);
+ video.src=videoURL;video.style.display='block';
+ photo.style.display='none';mediaType='video';
+ $('emptyText').style.display='none';
+ $('mainTrack').textContent='🎬 '+file.name;
+ saveProject(file.name);showEditor();
 });
 $('filePhoto').addEventListener('change',e=>{
- loadMedia(e.target.files[0],'photo');
+ const file=e.target.files[0];if(!file)return;
+ if(photoURL)URL.revokeObjectURL(photoURL);
+ photoURL=URL.createObjectURL(file);
+ photo.src=photoURL;photo.style.display='block';
+ video.pause();video.style.display='none';mediaType='photo';
+ $('emptyText').style.display='none';
+ $('mainTrack').textContent='▧ '+file.name;
+ saveProject(file.name);showEditor();
 });
-
 $('fileOverlay').addEventListener('change',e=>{
- const file=e.target.files[0];
- if(!file)return;
+ const file=e.target.files[0];if(!file)return;
+ if(overlayURL)URL.revokeObjectURL(overlayURL);
  overlayURL=URL.createObjectURL(file);
- $('overlayTrack').textContent=file.name;
- if(file.type.startsWith('image/')){
-  $('stickerOverlay').innerHTML='';
-  const img=document.createElement('img');
-  img.src=overlayURL;
-  img.style.maxWidth='100px';
-  img.style.maxHeight='120px';
-  $('stickerOverlay').appendChild(img);
- }
+ $('imageOverlay').src=overlayURL;
+ $('imageOverlay').style.display='block';
+ $('overlayTrack').textContent='▧ '+file.name;
 });
-
 $('fileAudio').addEventListener('change',e=>{
- const file=e.target.files[0];
- if(!file)return;
+ const file=e.target.files[0];if(!file)return;
+ if(audioURL)URL.revokeObjectURL(audioURL);
  audioURL=URL.createObjectURL(file);
- $('audioTrack').textContent=file.name;
- const audio=new Audio(audioURL);
- audio.controls=true;
- $('toolPanel').appendChild(audio);
+ audio.src=audioURL;
+ $('audioTrack').textContent='♫ '+file.name;
 });
 
-function playMedia(){
- $('videoPreview').play().catch(()=>{});
+function saveProject(name){
+ localStorage.setItem('vexora-project',name);
+ $('projectList').textContent=name;
 }
-function pauseMedia(){
- $('videoPreview').pause();
-}
-function resetMedia(){
- $('videoPreview').currentTime=0;
- $('videoPreview').pause();
-}
-
-$('videoPreview').addEventListener('timeupdate',()=>{
- const v=$('videoPreview');
- $('timeLabel').textContent=
- formatTime(v.currentTime)+' / '+formatTime(v.duration||0);
+$('playBtn').onclick=()=>{
+ if(mediaType==='video')video.play();
+ if(audioURL)audio.play();
+};
+$('pauseBtn').onclick=()=>{video.pause();audio.pause()};
+$('restartBtn').onclick=()=>{
+ if(mediaType==='video')video.currentTime=0;
+ if(audioURL)audio.currentTime=0;
+};
+video.addEventListener('timeupdate',()=>{
+ const t=video.currentTime||0;
+ $('timeInfo').textContent=
+ String(Math.floor(t/60)).padStart(2,'0')+':'+
+ String(Math.floor(t%60)).padStart(2,'0');
 });
 
-function formatTime(t){
- if(!Number.isFinite(t))return '00:00';
- const m=Math.floor(t/60);
- const s=Math.floor(t%60);
- return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
-}
-
-function showTool(tool){
- const panel=$('toolPanel');
- panel.innerHTML='';
-
- const titles={
- edit:'✂️ Edit',audio:'🎵 Audio',text:'🔤 Text',
- effects:'✨ Effects',overlay:'🖼️ Overlay',
- captions:'💬 Captions',filters:'🎨 Filters',
- adjust:'⚙️ Adjust',stickers:'⭐ Stickers',
- avatar:'👤 AI Avatar',generate:'🤖 Generate Media',
- ratio:'📐 Aspect Ratio',background:'🌈 Background',
- keyframe:'◆ Keyframe'
+function showTool(name){
+ currentTool=name;
+ document.querySelectorAll('.tool').forEach(b=>{
+  b.classList.toggle('active',b.dataset.tool===name);
+ });
+ const p=$('toolPanel');
+ const panels={
+ edit:`<h3>✂️ Edit</h3>
+ <label>Trim Start (seconds)</label><input id="trimStart" type="number" min="0" value="0">
+ <label>Trim End (seconds)</label><input id="trimEnd" type="number" min="0" value="${video.duration||0}">
+ <button id="applyTrim">Apply Trim</button>
+ <button id="markSplit">Split Marker</button>
+ <p class="hint" id="splitInfo">Split Marker شوێنی دابڕان نیشان دەدات؛ هێشتا فایلەکە بەش بەش ناکات.</p>`,
+ audio:`<h3>♫ Audio</h3>
+ <button id="chooseAudio">＋ Add Audio</button>
+ <button id="audioPlay">▶ Play Audio</button>
+ <button id="audioPause">Ⅱ Pause Audio</button>
+ <label>Volume</label><input id="audioVolume" type="range" min="0" max="1" step=".01" value="1">`,
+ text:`<h3>🔤 Text</h3>
+ <label>نووسین</label><textarea id="textInput" rows="3" placeholder="دەقەکەت لێرە بنووسە">${textValue}</textarea>
+ <label>قەبارە</label><input id="textSize" type="range" min="12" max="65" value="28">
+ <label>ڕەنگ</label><input id="textColor" type="color" value="#ffffff">
+ <button id="addText">＋ Add Text</button><button id="removeText">Remove Text</button>`,
+ effects:`<h3>✨ Effects</h3>
+ <label>Effect</label><select id="effectSelect">
+ <option value="none">None</option><option value="blur(2px)">Blur</option>
+ <option value="brightness(1.2) saturate(1.5)">Glow</option>
+ <option value="sepia(.7)">Vintage</option><option value="grayscale(1)">Black & White</option>
+ <option value="hue-rotate(100deg)">Neon</option><option value="contrast(1.5)">Contrast</option>
+ </select><button id="applyEffect">Apply Effect</button>`,
+ overlay:`<h3>▧ Overlay</h3><button id="chooseOverlay">＋ Choose Overlay Image</button>
+ <button id="removeOverlay">Remove Overlay</button><p class="hint">وێنەیەک وەک چینێکی سەرەوە زیاد بکە.</p>`,
+ captions:`<h3>💬 Captions</h3>
+ <label>Caption</label><textarea id="captionInput" rows="3" placeholder="Caption بنووسە"></textarea>
+ <button id="addCaption">Add Caption</button>`,
+ filters:`<h3>🎨 Filters</h3>
+ <select id="filterSelect">
+ <option value="none">Original</option><option value="grayscale(1)">B&W</option>
+ <option value="sepia(1)">Sepia</option><option value="saturate(1.8)">Vivid</option>
+ <option value="contrast(1.3)">High Contrast</option><option value="hue-rotate(35deg)">Warm</option>
+ <option value="hue-rotate(190deg)">Cool</option>
+ </select><button id="applyFilter">Apply Filter</button>`,
+ adjust:`<h3>☀️ Adjust</h3>
+ <label>Brightness</label><input id="brightness" type="range" min="50" max="200" value="100">
+ <label>Contrast</label><input id="contrast" type="range" min="50" max="200" value="100">
+ <label>Saturation</label><input id="saturation" type="range" min="0" max="250" value="100">
+ <button id="resetAdjust">Reset</button>`,
+ stickers:`<h3>⭐ Stickers</h3>
+ <div class="controls"><button data-sticker="⭐">⭐</button><button data-sticker="❤️">❤️</button><button data-sticker="🔥">🔥</button><button data-sticker="🚗">🚗</button><button data-sticker="✨">✨</button><button data-sticker="😎">😎</button></div>
+ <button id="removeSticker">Remove Sticker</button>`,
+ ratio:`<h3>▣ Aspect Ratio</h3>
+ <select id="ratioSelect"><option value="16/9">16:9</option><option value="9/16">9:16</option><option value="1/1">1:1</option><option value="4/5">4:5</option><option value="4/3">4:3</option></select>
+ <button id="applyRatio">Apply Ratio</button>`,
+ background:`<h3>🖼️ Background</h3>
+ <label>Background Color</label><input id="bgColor" type="color" value="#181827">
+ <button id="applyBg">Apply Background</button>`,
+ keyframe:`<h3>◆ Keyframe</h3>
+ <p class="hint">ئەم بەشە بۆ ڕێکخستنی شوێن و قەبارەی دەقەکەیە. سیستەمی ئەنیمەیشنی Keyframe ـی ڕاستەقینە هێشتا پێویستی بە پەرەپێدان هەیە.</p>
+ <label>Text Position</label><input id="textPosition" type="range" min="10" max="90" value="42">
+ <label>Text Scale</label><input id="textScale" type="range" min="50" max="200" value="100">
+ <button id="applyKey">Apply</button>`,
+ speed:`<h3>⏩ Speed</h3>
+ <label>Playback Speed</label><input id="speedRange" type="range" min=".25" max="3" step=".25" value="1">
+ <p id="speedValue">1x</p><button id="applySpeed">Apply Speed</button>`,
+ export:`<h3>⬇️ Export</h3>
+ <p class="hint">دەتوانیت وێنەی ئەو فریمەی ئێستا لە پێشبینینەکەدا ببینیت و وەک PNG هەڵیبگریت. Export ـی ڤیدیۆی دەستکاریکراو هێشتا ئامادە نییە.</p>
+ <button id="exportImage">Export Preview as PNG</button>`
  };
-
- const heading=document.createElement('h3');
- heading.textContent=titles[tool];
- panel.appendChild(heading);
-
- if(tool==='edit'){
-  addButton(panel,'Split / Cut',()=>{
-   alert('ئەم بەشە بۆ Split ـی ڕاستەقینە لە قۆناغی داهاتوودا پەرەپێدەدرێت.');
-  });
-  addButton(panel,'Play Speed',()=>{
-   $('videoPreview').playbackRate=1.5;
-  });
-  addButton(panel,'Normal Speed',()=>{
-   $('videoPreview').playbackRate=1;
-  });
-  addLabel(panel,'Trim Start');
-  addRange(panel,0,100,0,v=>{
-   const video=$('videoPreview');
-   if(video.duration)video.currentTime=video.duration*v/100;
-  });
-  addLabel(panel,'Trim End');
-  addRange(panel,0,100,100,v=>{
-   $('timeLabel').textContent='Trim End: '+v+'%';
-  });
- }
-
- if(tool==='audio'){
-  addButton(panel,'Choose Audio',pickAudio);
-  addButton(panel,'Play Audio',()=>{
-   if(audioURL)new Audio(audioURL).play();
-  });
-  addLabel(panel,'Audio Volume');
-  addRange(panel,0,100,80,v=>{
-   $('videoPreview').volume=v/100;
-  });
- }
-
- if(tool==='text'){
-  const input=addTextInput(panel,'Write your text...');
-  addButton(panel,'Add Text',()=>{
-   $('textOverlay').textContent=input.value;
-   $('textTrack').textContent=input.value||'Text layer';
-  });
-  addLabel(panel,'Text Size');
-  addRange(panel,12,60,27,v=>{
-   $('textOverlay').style.fontSize=v+'px';
-  });
-  addLabel(panel,'Text Color');
-  addColor(panel,v=>{
-   $('textOverlay').style.color=v;
-  });
- }
-
- if(tool==='effects'){
-  const effects=[
-   ['Glow','brightness(1.4) saturate(1.4)'],
-   ['Blur','blur(3px)'],
-   ['Vintage','sepia(.7) contrast(1.1)'],
-   ['B&W','grayscale(1)'],
-   ['Cool','hue-rotate(35deg)'],
-   ['Neon','saturate(2) brightness(1.2)'],
-   ['RGB Style','hue-rotate(90deg)'],
-   ['Contrast','contrast(1.5)']
-  ];
-  effects.forEach(item=>{
-   addButton(panel,item[0],()=>{
-    applyFilter(item[1]);
-   });
-  });
-  addButton(panel,'Remove Effect',()=>applyFilter('none'));
-  addLabel(panel,'Effect Strength');
-  addRange(panel,0,100,100,v=>{
-   $('videoPreview').style.opacity=v/100;
-   $('imagePreview').style.opacity=v/100;
-  });
- }
-
- if(tool==='overlay'){
-  addButton(panel,'Add Overlay Media',pickOverlay);
-  addLabel(panel,'Overlay Size');
-  addRange(panel,20,100,60,v=>{
-   $('stickerOverlay').style.transform='scale('+v/60+')';
-  });
- }
-
- if(tool==='captions'){
-  const input=addTextInput(panel,'Write caption...');
-  addButton(panel,'Add Caption',()=>{
-   $('textOverlay').textContent=input.value;
-   $('textTrack').textContent='Caption: '+input.value;
-  });
- }
-
- if(tool==='filters'){
-  const filters=[
-   ['Normal','none'],['Warm','sepia(.3)'],
-   ['Cool','hue-rotate(25deg)'],
-   ['Black & White','grayscale(1)'],
-   ['Vintage','sepia(.65)'],
-   ['Vivid','saturate(1.8)']
-  ];
-  filters.forEach(f=>{
-   addButton(panel,f[0],()=>applyFilter(f[1]));
-  });
- }
-
- if(tool==='adjust'){
-  addLabel(panel,'Brightness');
-  addRange(panel,50,200,100,v=>adjust('brightness',v));
-  addLabel(panel,'Contrast');
-  addRange(panel,50,200,100,v=>adjust('contrast',v));
-  addLabel(panel,'Saturation');
-  addRange(panel,0,200,100,v=>adjust('saturate',v));
- }
-
- if(tool==='stickers'){
-  ['⭐','❤️','🔥','✨','⚡','💜','🚗','🎬'].forEach(sticker=>{
-   addButton(panel,sticker,()=>{
-    $('stickerOverlay').textContent=sticker;
-   });
-  });
- }
-
- if(tool==='ratio'){
-  [['9:16','9 / 16'],['16:9','16 / 9'],['1:1','1 / 1'],['4:5','4 / 5']].forEach(r=>{
-   addButton(panel,r[0],()=>{
-    $('preview').style.aspectRatio=r[1];
-   });
-  });
- }
-
- if(tool==='background'){
-  ['#000000','#ffffff','#6d35c7','#222244','#e8a2c8'].forEach(color=>{
-   addButton(panel,color,()=>{
-    $('preview').style.background=color;
-   });
-  });
- }
-
- if(tool==='keyframe'){
-  addButton(panel,'＋ Add Keyframe',()=>{
-   alert('Keyframe point added to the editing plan. Full animation timeline is coming in a later stage.');
-  });
-  addLabel(panel,'Position X');
-  addRange(panel,0,100,50,v=>{
-   $('textOverlay').style.left=(v-50)+'%';
-  });
-  addLabel(panel,'Text Scale');
-  addRange(panel,50,200,100,v=>{
-   $('textOverlay').style.transform='scale('+(v/100)+')';
-  });
- }
-
- if(tool==='avatar'||tool==='generate'){
-  const p=document.createElement('p');
-  p.className='small';
-  p.textContent='ئەم تایبەتمەندییە پێویستی بە پەیوەندی بە AI Server و خزمەتگوزاری تایبەت هەیە. لە قۆناغی داهاتوودا جێبەجێ دەکرێت.';
-  panel.appendChild(p);
- }
+ p.innerHTML=panels[name]||panels.edit;
 }
 
-function applyFilter(filter){
- $('videoPreview').style.filter=filter;
- $('imagePreview').style.filter=filter;
- selectedFilter=filter;
+$('toolsGrid').addEventListener('click',e=>{
+ const b=e.target.closest('[data-tool]');
+ if(b)showTool(b.dataset.tool);
+});
+$('toolPanel').addEventListener('click',e=>{
+ const id=e.target.id;
+ const click=(name,fn)=>{if(id===name)fn()};
+ click('chooseAudio',()=>$('fileAudio').click());
+ click('audioPlay',()=>{if(audioURL)audio.play()});
+ click('audioPause',()=>audio.pause());
+ click('chooseOverlay',()=>$('fileOverlay').click());
+ click('removeOverlay',()=>{$('imageOverlay').style.display='none';overlayURL='';$('overlayTrack').textContent='▧ Overlay'});
+ click('addText',()=>{
+  textValue=$('textInput').value;
+  $('textOverlay').textContent=textValue;
+  $('textOverlay').style.fontSize=$('textSize').value+'px';
+  $('textOverlay').style.color=$('textColor').value;
+  $('textTrack').textContent='T '+(textValue||'Text');
+ });
+ click('removeText',()=>{$('textOverlay').textContent='';textValue='';$('textTrack').textContent='T Text'});
+ click('addCaption',()=>{
+  textValue=$('captionInput').value;
+  $('textOverlay').textContent=textValue;
+  $('textTrack').textContent='💬 '+textValue;
+ });
+ click('applyEffect',()=>setVisualFilter($('effectSelect').value));
+ click('applyFilter',()=>setVisualFilter($('filterSelect').value));
+ click('resetAdjust',()=>{['brightness','contrast','saturation'].forEach(x=>$(x).value=100);applyAdjust()});
+ click('applyRatio',()=>{$('preview').style.aspectRatio=$('ratioSelect').value});
+ click('applyBg',()=>{$('preview').style.background=$('bgColor').value});
+ click('applyKey',()=>{
+  $('textOverlay').style.top=$('textPosition').value+'%';
+  $('textOverlay').style.fontSize=(28*Number($('textScale').value)/100)+'px';
+ });
+ click('applySpeed',()=>{video.playbackRate=Number($('speedRange').value);$('speedValue').textContent=video.playbackRate+'x'});
+ click('markSplit',()=>{
+  splitPoint=video.currentTime||0;
+  $('splitInfo').textContent='Split marker: '+splitPoint.toFixed(2)+' seconds';
+ });
+ click('applyTrim',()=>{
+  const start=Math.max(0,Number($('trimStart').value)||0);
+  const end=Number($('trimEnd').value);
+  if(mediaType!=='video'){alert('سەرەتا ڤیدیۆ هەڵبژێرە');return}
+  if(end>0&&end<=start){alert('Trim End دەبێت لە Trim Start گەورەتر بێت');return}
+  video.currentTime=start;
+  alert('دەستپێکی Trim دیاری کرا. بۆ دەرکردنی فایلە بڕاوەکە پێویستی بە قۆناغی Export هەیە.');
+ });
+ click('exportImage',exportPreview);
+ if(id==='audioVolume')audio.volume=Number(e.target.value);
+ if(id==='textPosition')$('textOverlay').style.top=e.target.value+'%';
+ if(id==='textScale')$('textOverlay').style.fontSize=(28*Number(e.target.value)/100)+'px';
+ if(e.target.dataset.sticker){
+  stickerValue=e.target.dataset.sticker;
+  $('stickerOverlay').textContent=stickerValue;
+ }
+ click('removeSticker',()=>{$('stickerOverlay').textContent='';stickerValue=''});
+});
+
+$('toolPanel').addEventListener('input',e=>{
+ if(e.target.id==='audioVolume')audio.volume=Number(e.target.value);
+ if(['brightness','contrast','saturation'].includes(e.target.id))applyAdjust();
+ if(e.target.id==='speedRange')$('speedValue').textContent=e.target.value+'x';
+});
+function setVisualFilter(filter){
+ const value=filter==='none'?'none':filter;
+ video.style.filter=value;photo.style.filter=value;
+}
+function applyAdjust(){
+ const b=$('brightness').value/100;
+ const c=$('contrast').value/100;
+ const s=$('saturation').value/100;
+ const f=`brightness(${b}) contrast(${c}) saturate(${s})`;
+ video.style.filter=f;photo.style.filter=f;
+}
+function exportPreview(){
+ const source=mediaType==='photo'?photo:video;
+ if(!source.src||!source.src.startsWith('blob:')){alert('سەرەتا وێنە یان ڤیدیۆ هەڵبژێرە');return}
+ if(mediaType==='video'&&video.readyState<2){alert('چاوەڕێ بکە تا فریمەکە ئامادە دەبێت');return}
+ const canvas=document.createElement('canvas');
+ const w=source.videoWidth||source.naturalWidth;
+ const h=source.videoHeight||source.naturalHeight;
+ if(!w||!h){alert('ئەم فریمە ئامادە نییە');return}
+ canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d');
+ ctx.drawImage(source,0,0,w,h);
+ canvas.toBlob(blob=>{
+  if(!blob){alert('نەتوانرا وێنەکە دەر بهێنرێت');return}
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='VEXORA-preview.png';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+ },'image/png');
 }
 
-function adjust(name,value){
- const old=$('videoPreview').style.filter;
- let filters=old.replace(/brightness\([^)]*\)|contrast\([^)]*\)|saturate\([^)]*\)/g,'').trim();
- const newFilter=name+'('+(value/100)+')';
- $('videoPreview').style.filter=filters+' '+newFilter;
- $('imagePreview').style.filter=filters+' '+newFilter;
-}
-
-function addButton(parent,label,callback){
- const b=document.createElement('button');
- b.textContent=label;
- b.onclick=callback;
- parent.appendChild(b);
- return b;
-}
-function addLabel(parent,text){
- const l=document.createElement('p');
- l.className='small';
- l.textContent=text;
- parent.appendChild(l);
-}
-function addRange(parent,min,max,value,callback){
- const r=document.createElement('input');
- r.type='range';r.min=min;r.max=max;r.value=value;
- r.oninput=()=>callback(Number(r.value));
- parent.appendChild(r);
- return r;
-}
-function addTextInput(parent,placeholder){
- const input=document.createElement('input');
- input.type='text';
- input.placeholder=placeholder;
- parent.appendChild(input);
- return input;
-}
-function addColor(parent,callback){
- const input=document.createElement('input');
- input.type='color';
- input.value='#ffffff';
- input.oninput=()=>callback(input.value);
- parent.appendChild(input);
-}
-
-function showProjects(){
- alert('Your projects will appear here in a future update.');
-}
-function exportProject(){
- alert('Exporting edited video is not implemented yet. This is the next major development stage.');
-}
-
-function changeLanguage(){
- currentLanguage=currentLanguage==='ku'?'en':'ku';
- document.documentElement.lang=currentLanguage;
- document.documentElement.dir=currentLanguage==='ku'?'rtl':'ltr';
- $('langBtn').textContent=currentLanguage==='ku'?'English':'کوردی';
-}
+$('langBtn').onclick=()=>{
+ const isKu=document.documentElement.lang==='ku';
+ document.documentElement.lang=isKu?'en':'ku';
+ document.documentElement.dir=isKu?'ltr':'rtl';
+ $('langBtn').textContent=isKu?'KU':'EN';
+};
+showTool('edit');
 </script>
 </body>
 </html>
