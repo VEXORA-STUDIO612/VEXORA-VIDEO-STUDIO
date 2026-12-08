@@ -1,338 +1,422 @@
+
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#090912">
+<meta name="theme-color" content="#08080d">
 <title>VEXORA VIDEO STUDIO</title>
 <style>
-:root{--bg:#090912;--panel:#151522;--panel2:#202033;--line:#303047;--purple:#9855ff;--pink:#d951ff;--muted:#a2a0b7}
+:root{
+ --bg:#08080d;--surface:#111118;--panel:#191922;--panel2:#22222d;
+ --line:#30303d;--purple:#a855f7;--pink:#d946ef;--text:#fff;
+ --muted:#9696a8;--green:#50e3a4;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom)}
 button,input,select{font:inherit}
-button{color:#fff;cursor:pointer}
-header{height:62px;background:#10101a;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 15px;position:sticky;top:0;z-index:5}
-.logo{font-weight:900;letter-spacing:2px;font-size:20px}
-.logo span{color:#bd80ff}
-main{max-width:1250px;margin:auto;padding:16px}
+button{color:inherit;cursor:pointer}
+button:active{transform:scale(.97)}
 .hidden{display:none!important}
-.btn{border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:10px 13px}
-.primary{border:0;background:linear-gradient(110deg,#884bff,#d34eff);border-radius:11px;padding:11px 15px;font-weight:bold}
-.hero{padding:24px;border:1px solid #50316d;border-radius:20px;background:linear-gradient(130deg,#271340,#121224 65%,#35123c);margin:10px 0 20px}
-.hero h1{margin:0;font-size:29px}
-.hero h1 span{color:#c38bff}
-.muted{color:var(--muted);font-size:13px}
-.homegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.homecard{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;text-align:right;min-height:92px}
-.homecard strong{display:block;margin-top:8px}
-.editor-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:13px}
-.name{background:#11111c;color:white;border:1px solid var(--line);border-radius:9px;padding:10px;min-width:120px;width:40%}
-.editor{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px}
-.preview{aspect-ratio:16/9;background:#030307;border:1px solid #39364d;border-radius:15px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.preview video,.preview img#photo{width:100%;height:100%;object-fit:contain;display:none}
-.preview #overlayImg{position:absolute;max-width:70%;max-height:70%;object-fit:contain;pointer-events:none}
-.preview #caption{position:absolute;left:5%;right:5%;bottom:12%;text-align:center;font-weight:900;font-size:26px;text-shadow:0 2px 7px #000;white-space:pre-wrap;pointer-events:none}
-.preview #sticker{position:absolute;top:12%;left:10%;font-size:44px;pointer-events:none}
-.empty{color:#888;text-align:center}
-.controls{display:flex;justify-content:center;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);padding:10px;border-radius:12px;margin-top:9px}
-.play{width:42px;height:42px;border:0;border-radius:50%;background:linear-gradient(130deg,#914cff,#d34dff);font-size:18px}
-.time{font-size:12px;color:#ccc;direction:ltr}
-.timeline{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:12px}
-.track{height:42px;border-radius:8px;background:#0b0b15;border:1px solid var(--line);margin-top:8px;display:flex;align-items:center;padding:4px;overflow:hidden}
-.clip{height:31px;min-width:12px;border-radius:6px;background:linear-gradient(90deg,#6d3cbd,#bb65ff);padding:8px;font-size:11px;white-space:nowrap;overflow:hidden}
-input[type=range]{width:100%;accent-color:var(--purple)}
-aside{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;height:max-content}
-.toolnav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.tool{background:#202033;border:1px solid #34344c;border-radius:10px;padding:10px 3px;font-size:11px;min-height:62px}
-.tool span{display:block;font-size:19px;margin-bottom:5px}
-.tool.active{background:#382452;border-color:#a46aff}
-.panel{border-top:1px solid var(--line);margin-top:13px;padding-top:13px}
-.panel h3{font-size:15px;margin:0 0 12px}
-.field{margin:11px 0}
-.field label{display:flex;justify-content:space-between;font-size:12px;color:#ddd;margin-bottom:7px}
-.field input[type=text],.field input[type=number],.field select,.field input[type=color]{width:100%;padding:10px;background:#0e0e19;color:white;border:1px solid var(--line);border-radius:9px}
+header{
+ height:58px;background:#0d0d13;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 15px;position:sticky;top:0;z-index:20
+}
+.logo{font-size:21px;font-weight:950;letter-spacing:2px}
+.logo span{color:var(--purple)}
+.header-actions{display:flex;gap:8px}
+.iconbtn{
+ width:39px;height:39px;border:1px solid var(--line);border-radius:12px;
+ background:var(--panel);font-size:18px
+}
+main{max-width:1100px;margin:auto;padding:13px}
+button.primary{
+ border:0;border-radius:11px;padding:11px 16px;
+ background:linear-gradient(110deg,#9333ea,#c026d3);font-weight:bold
+}
+button.secondary{
+ border:1px solid var(--line);border-radius:11px;
+ background:var(--panel2);padding:10px 13px
+}
+.muted{color:var(--muted);font-size:12px;line-height:1.7}
+.hero{
+ border:1px solid #4b2872;border-radius:22px;padding:27px 20px;
+ background:radial-gradient(circle at 15% 15%,#51247a 0,transparent 45%),
+ linear-gradient(135deg,#21112f,#11111b 65%,#301331);
+ margin:10px 0 22px
+}
+.hero h1{font-size:30px;margin:0;font-weight:950;letter-spacing:1px}
+.hero h1 span{color:#d8a5ff}
+.hero p{font-size:11px;letter-spacing:4px;color:#d5b5f3}
+.brandline{margin-top:18px;color:#c9b6dc;font-size:11px;letter-spacing:2px}
+.home-title{font-size:20px;margin:20px 0 5px}
+.homegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.homecard{
+ min-height:105px;text-align:right;padding:15px;
+ border:1px solid var(--line);border-radius:17px;
+ background:linear-gradient(145deg,#1b1b27,#111118);
+ display:flex;flex-direction:column;justify-content:center;gap:8px
+}
+.homecard .big{font-size:25px}
+.homecard strong{font-size:14px}
+.homecard small{color:var(--muted);font-size:11px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:23px 0 10px}
+.project-preview{background:var(--panel);padding:13px;border:1px solid var(--line);border-radius:15px}
+.project-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.project-row:last-child{border:0}
+.project-name{font-size:13px;font-weight:bold}
+.project-date{font-size:10px;color:var(--muted);margin-top:5px}
+.editor-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 12px}
+.project-input{
+ min-width:0;width:45%;background:#171720;color:white;
+ border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px
+}
+.editor-top button{white-space:nowrap}
+.editor-layout{display:flex;flex-direction:column;gap:12px}
+.preview-wrap{
+ background:#050508;border:1px solid #292936;border-radius:17px;
+ padding:10px;display:flex;justify-content:center;align-items:center
+}
+.preview{
+ position:relative;width:min(100%,340px);aspect-ratio:9/16;
+ max-height:48vh;background:#101018;border-radius:9px;
+ overflow:hidden;display:flex;align-items:center;justify-content:center
+}
+.preview video,.preview img#photo{
+ width:100%;height:100%;object-fit:contain;display:none
+}
+#overlayImg{position:absolute;max-width:70%;max-height:70%;object-fit:contain;pointer-events:none}
+#caption{
+ position:absolute;left:5%;right:5%;bottom:13%;text-align:center;
+ font-weight:900;font-size:25px;text-shadow:0 2px 8px #000;
+ white-space:pre-wrap;pointer-events:none
+}
+#sticker{position:absolute;top:15%;left:10%;font-size:42px;pointer-events:none}
+.empty{
+ text-align:center;color:#777;font-size:13px;line-height:2;
+ padding:20px
+}
+.preview-controls{display:flex;align-items:center;justify-content:center;gap:15px;padding:12px 4px}
+.playbtn{
+ width:42px;height:42px;border:0;border-radius:50%;
+ background:linear-gradient(130deg,#9333ea,#d946ef);font-size:17px
+}
+.time{font-size:11px;color:#bbb;direction:ltr}
+.timeline{
+ background:#12121a;border:1px solid var(--line);
+ border-radius:15px;padding:12px;overflow:hidden
+}
+.timeline-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.timeline-head strong{font-size:13px}
+.timeline-actions{display:flex;gap:6px}
+.timeline-actions button{font-size:11px;padding:7px 9px}
+.ruler{
+ display:flex;justify-content:space-between;color:#777;
+ font-size:9px;direction:ltr;padding:0 3px 5px
+}
+.track-row{display:flex;align-items:center;gap:7px;margin:7px 0}
+.track-label{width:48px;flex-shrink:0;color:#aaa;font-size:10px}
+.track{
+ height:38px;flex:1;min-width:0;border:1px solid #333342;
+ background:#09090f;border-radius:7px;position:relative;overflow:hidden
+}
+.track-clip{
+ height:100%;min-width:18px;border-radius:5px;
+ background:linear-gradient(90deg,#6635a5,#a855f7,#c084fc);
+ display:flex;align-items:center;padding:0 8px;
+ font-size:10px;white-space:nowrap;overflow:hidden
+}
+.track-clip.audio{background:linear-gradient(90deg,#087d67,#22c99a)}
+.track-clip.textclip{background:linear-gradient(90deg,#8b5b15,#e9aa3d)}
+.track-clip.overlay{background:linear-gradient(90deg,#17628c,#38a9df)}
+.playhead{
+ position:absolute;top:0;bottom:0;width:2px;background:#fff;
+ left:0;z-index:3;pointer-events:none
+}
+.playhead:before{
+ content:"";position:absolute;top:0;left:-4px;
+ width:10px;height:10px;background:#fff;border-radius:2px
+}
+#seek{width:100%;accent-color:var(--purple);margin:8px 0 0}
+.timeline-note{font-size:10px;color:#858596;margin-top:7px}
+.tool-area{
+ position:sticky;bottom:0;z-index:15;background:#101017;
+ border-top:1px solid var(--line);margin:0 -13px;
+ padding:8px 8px calc(8px + env(safe-area-inset-bottom))
+}
+.toolnav{
+ display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;
+ direction:rtl;padding:2px 0
+}
+.toolnav::-webkit-scrollbar{display:none}
+.tool{
+ flex:0 0 67px;min-height:61px;background:transparent;
+ border:1px solid transparent;border-radius:11px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:5px;font-size:10px;color:#c3c3cf
+}
+.tool span{font-size:20px}
+.tool.active{background:#30203f;border-color:#7544a0;color:#fff}
+.tool-sheet{
+ position:fixed;z-index:30;bottom:0;left:0;right:0;
+ max-height:68vh;overflow-y:auto;background:#171720;
+ border:1px solid #393947;border-radius:22px 22px 0 0;
+ padding:14px 16px calc(20px + env(safe-area-inset-bottom));
+ box-shadow:0 -12px 45px #0009
+}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sheet-top h3{margin:0;font-size:16px}
+.close-sheet{border:1px solid var(--line);background:#252530;border-radius:9px;padding:7px 11px}
+.field{margin:13px 0}
+.field label{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#ddd;margin-bottom:7px}
+.field input[type=text],.field input[type=number],.field select{
+ width:100%;padding:11px;background:#0c0c13;color:white;
+ border:1px solid var(--line);border-radius:10px
+}
 .field input[type=file]{width:100%;font-size:12px}
-.toggle{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #29293b;font-size:13px}
-.toggle input{accent-color:var(--purple);width:18px;height:18px}
+.field input[type=range]{width:100%;accent-color:var(--purple)}
+.field input[type=color]{width:100%;height:40px;background:#111;border:1px solid var(--line);border-radius:9px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.small{font-size:11px;color:var(--muted);line-height:1.6}
-.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#28283d;border:1px solid #55516b;border-radius:10px;padding:11px 15px;z-index:20;display:none;max-width:90%;font-size:13px}
-.glow{filter:drop-shadow(0 0 8px #c18aff) drop-shadow(0 0 18px #a04cff)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.option{
+ border:1px solid var(--line);background:#242430;border-radius:10px;
+ padding:12px 5px;font-size:12px
+}
+.option.active{border-color:var(--purple);background:#39234d}
+.toggle{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:11px 0;border-bottom:1px solid #30303a;font-size:13px
+}
+.toggle input{width:18px;height:18px;accent-color:var(--purple)}
+.small{font-size:11px;color:var(--muted);line-height:1.7}
+.toast{
+ position:fixed;bottom:95px;left:50%;transform:translateX(-50%);
+ background:#292936;border:1px solid #56566a;border-radius:12px;
+ padding:11px 15px;z-index:60;display:none;max-width:90%;
+ font-size:12px;text-align:center
+}
+.footer{text-align:center;color:#777;font-size:10px;letter-spacing:2px;padding:24px 5px}
+.glow{filter:drop-shadow(0 0 8px #bd75ff)}
 .shake{animation:shake .12s infinite}
 @keyframes shake{0%{transform:translate(0)}25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}100%{transform:translate(0)}}
-.blur{filter:blur(1.5px)}
-.filter-vivid{filter:saturate(1.6) contrast(1.1)}
-.filter-mono{filter:grayscale(1)}
-.filter-warm{filter:sepia(.25) saturate(1.2)}
-.filter-cool{filter:hue-rotate(12deg) saturate(1.15)}
-.filter-cinema{filter:contrast(1.2) saturate(.8)}
-@media(max-width:850px){.editor{grid-template-columns:1fr}aside{order:2}}
-@media(max-width:500px){main{padding:11px}.preview{aspect-ratio:16/10}}
+@media(min-width:760px){
+ main{padding:22px}
+ .editor-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+ .tool-area{position:relative;bottom:auto;margin:0;border:1px solid var(--line);border-radius:15px;padding:8px}
+ .toolnav{display:grid;grid-template-columns:repeat(3,1fr)}
+ .tool{flex:auto}
+ .tool-sheet{left:auto;right:20px;width:350px;border-radius:18px}
+ .preview{max-height:68vh}
+}
 </style>
 </head>
 <body>
+
 <header>
-<div class="logo">VEXORA<span>.</span></div>
-<div>
-<button class="btn" id="homeTop">⌂</button>
-<button class="btn" id="projectsTop">▤</button>
-</div>
+ <div class="logo">VEXORA<span>.</span></div>
+ <div class="header-actions">
+  <button class="iconbtn" id="homeTop" title="Home">⌂</button>
+  <button class="iconbtn" id="projectsTop" title="Projects">▤</button>
+ </div>
 </header>
 
 <main>
 <section id="home">
-<div class="hero">
-<h1>VEXORA <span>VIDEO STUDIO</span></h1>
-<p>CREATE WITHOUT LIMITS</p>
-<div class="muted">ستۆدیۆی تایبەتی دەستکاریکردنی ڤیدیۆ</div>
-</div>
-<h2>بەخێربێیت</h2>
-<p class="muted">پڕۆژەی نوێ دروست بکە یان پڕۆژەکەت بکەرەوە.</p>
-<div class="homegrid">
-<button class="homecard" id="newVideo">🎬<strong>ڤیدیۆی نوێ</strong><span class="muted">هەڵبژاردنی ڤیدیۆ</span></button>
-<button class="homecard" id="newPhoto">🖼️<strong>وێنەی نوێ</strong><span class="muted">هەڵبژاردنی وێنە</span></button>
-<button class="homecard" id="goProjects">📁<strong>پڕۆژەکانم</strong></button>
-<button class="homecard" id="goEditor">✨<strong>کردنەوەی ستۆدیۆ</strong></button>
-</div>
-<div class="panel">
-<h3>پڕۆژەکانم</h3>
-<div id="homeProjects" class="muted">هێشتا پڕۆژەیەک نییە.</div>
-</div>
+ <div class="hero">
+  <h1>VEXORA <span>VIDEO STUDIO</span></h1>
+  <p>CREATE WITHOUT LIMITS</p>
+  <div class="muted">ستۆدیۆی پیشەیی دەستکاریکردنی ڤیدیۆ</div>
+  <div class="brandline">CREATED BY H 4 M A</div>
+ </div>
+
+ <h2 class="home-title">بەخێربێیت 👋</h2>
+ <p class="muted">پڕۆژەیەکی نوێ دروست بکە یان بەردەوام بە لە پڕۆژەکانت.</p>
+
+ <div class="homegrid">
+  <button class="homecard" id="newVideo">
+   <span class="big">🎬</span><strong>ڤیدیۆی نوێ</strong>
+   <small>هەڵبژاردنی ڤیدیۆ لە مۆبایل</small>
+  </button>
+  <button class="homecard" id="newPhoto">
+   <span class="big">🖼️</span><strong>وێنەی نوێ</strong>
+   <small>دەستکاری وێنە</small>
+  </button>
+  <button class="homecard" id="goProjects">
+   <span class="big">📁</span><strong>پڕۆژەکانم</strong>
+   <small>پڕۆژە پاشەکەوتکراوەکان</small>
+  </button>
+  <button class="homecard" id="goEditor">
+   <span class="big">✨</span><strong>کردنەوەی ستۆدیۆ</strong>
+   <small>چوونە ژوورەوەی دەستکاریکردن</small>
+  </button>
+ </div>
+
+ <div class="section-head">
+  <strong>پڕۆژەکانی دواوە</strong>
+  <button class="secondary" id="seeProjects">بینینی هەموو</button>
+ </div>
+ <div class="project-preview" id="homeProjects">
+  <div class="muted">هێشتا پڕۆژەیەک پاشەکەوت نەکراوە.</div>
+ </div>
 </section>
 
 <section id="editor" class="hidden">
-<div class="editor-head">
-<button class="btn" id="backHome">← گەڕانەوە</button>
-<input class="name" id="projectName" value="VEXORA Project">
-<button class="primary" id="save">💾 Save Project</button>
-</div>
+ <div class="editor-top">
+  <button class="secondary" id="backHome">←</button>
+  <input class="project-input" id="projectName" value="VEXORA Project" aria-label="Project name">
+  <button class="primary" id="save">💾 پاشەکەوت</button>
+ </div>
 
-<div class="editor">
-<div>
-<div class="preview" id="preview">
-<video id="vid" playsinline preload="metadata"></video>
-<img id="photo" alt="">
-<img id="overlayImg" alt="">
-<div id="caption"></div>
-<div id="sticker"></div>
-<div class="empty" id="empty">▶<br>ڤیدیۆ یان وێنە هەڵبژێرە</div>
-</div>
-<div class="controls">
-<button class="play" id="play">▶</button>
-<span class="time" id="now">00:00</span>
-<span class="time">/</span>
-<span class="time" id="duration">00:00</span>
-<button class="btn" id="restart">↺</button>
-</div>
-<div class="timeline">
-<b>Timeline</b>
-<div class="track"><div class="clip" id="clip">Media</div></div>
-<input id="seek" type="range" min="0" max="100" value="0">
-</div>
-<div class="panel">
-<h3>ڕێکخستنی کلیپ</h3>
-<div class="grid2">
-<button class="btn" id="chooseVideo">+ ڤیدیۆ</button>
-<button class="btn" id="choosePhoto">+ وێنە</button>
-</div>
-</div>
-</div>
+ <div class="editor-layout">
+  <div>
+   <div class="preview-wrap">
+    <div class="preview" id="preview">
+     <video id="vid" playsinline preload="metadata"></video>
+     <img id="photo" alt="">
+     <img id="overlayImg" alt="">
+     <div id="caption"></div>
+     <div id="sticker"></div>
+     <div class="empty" id="empty">▶<br>ڤیدیۆ یان وێنە هەڵبژێرە</div>
+    </div>
+   </div>
 
-<aside>
-<div class="toolnav">
-<button class="tool active" data-tab="edit"><span>✂️</span>Edit</button>
-<button class="tool" data-tab="audio"><span>🎵</span>Audio</button>
-<button class="tool" data-tab="text"><span>🔤</span>Text</button>
-<button class="tool" data-tab="effects"><span>✨</span>Effects</button>
-<button class="tool" data-tab="overlay"><span>🗂️</span>Overlay</button>
-<button class="tool" data-tab="captions"><span>💬</span>Captions</button>
-<button class="tool" data-tab="filters"><span>🎨</span>Filters</button>
-<button class="tool" data-tab="adjust"><span>☀️</span>Adjust</button>
-<button class="tool" data-tab="stickers"><span>⭐</span>Stickers</button>
-<button class="tool" data-tab="avatar"><span>👤</span>AI Avatar</button>
-<button class="tool" data-tab="generate"><span>🪄</span>Generate Media</button>
-<button class="tool" data-tab="ratio"><span>▣</span>Aspect Ratio</button>
-<button class="tool" data-tab="background"><span>🌈</span>Background</button>
-</div>
+   <div class="preview-controls">
+    <button class="iconbtn" id="restart">↺</button>
+    <span class="time" id="now">00:00</span>
+    <button class="playbtn" id="play">▶</button>
+    <span class="time" id="duration">00:00</span>
+   </div>
 
-<div id="panels">
-<div class="panel" data-panel="edit">
-<h3>✂️ Edit</h3>
-<div class="field"><label>Playback speed</label>
-<select id="speed">
-<option value="0.5">0.5x</option>
-<option value="0.75">0.75x</option>
-<option value="1" selected>1x</option>
-<option value="1.5">1.5x</option>
-<option value="2">2x</option>
-</select>
-</div>
-<div class="field"><label>Trim start (seconds)</label><input type="number" id="trimStart" min="0" value="0"></div>
-<div class="field"><label>Trim end (seconds)</label><input type="number" id="trimEnd" min="0" value="0"></div>
-<button class="btn" id="applyTrim">Apply Trim Preview</button>
-<p class="small">Trim preview کاتی پخشکردن سنووردار دەکات؛ Export ـی کۆتایی دروست ناکات.</p>
-</div>
+   <div class="timeline">
+    <div class="timeline-head">
+     <strong>Timeline</strong>
+     <div class="timeline-actions">
+      <button class="secondary" id="split">✂️ دابڕین</button>
+      <button class="secondary" id="addMedia">＋ میدیا</button>
+     </div>
+    </div>
+    <div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div>
+    <div class="track-row">
+     <span class="track-label">Video</span>
+     <div class="track"><div class="track-clip" id="videoClip">Media</div><div class="playhead" id="playhead"></div></div>
+    </div>
+    <div class="track-row">
+     <span class="track-label">Overlay</span>
+     <div class="track"><div class="track-clip overlay" id="overlayClip" style="display:none">Overlay</div></div>
+    </div>
+    <div class="track-row">
+     <span class="track-label">Audio</span>
+     <div class="track"><div class="track-clip audio" id="audioClip" style="display:none">Audio</div></div>
+    </div>
+    <div class="track-row">
+     <span class="track-label">Text</span>
+     <div class="track"><div class="track-clip textclip" id="textClip" style="display:none">Text</div></div>
+    </div>
+    <input id="seek" type="range" min="0" max="100" value="0">
+    <div class="timeline-note" id="timelineNote">میدیا هەڵبژێرە بۆ دەستپێکردن.</div>
+   </div>
 
-<div class="panel hidden" data-panel="audio">
-<h3>🎵 Audio</h3>
-<div class="field"><label>Add audio file</label><input type="file" id="audioFile" accept="audio/*"></div>
-<audio id="audio" controls style="width:100%"></audio>
-<button class="btn" id="removeAudio">Remove Audio</button>
-<div class="field"><label>Audio volume <span id="audioVolLabel">100%</span></label><input type="range" id="audioVol" min="0" max="100" value="100"></div>
-<div class="field"><label>Video volume <span id="videoVolLabel">100%</span></label><input type="range" id="videoVol" min="0" max="100" value="100"></div>
-<p class="small">دەنگی زیادکراو لە پێشبینین پخش دەبێت. کۆکردنەوەی دەنگ لە Export ـدا پێویستی بە Render Engine هەیە.</p>
-</div>
+   <div class="grid2" style="margin-top:10px">
+    <button class="secondary" id="chooseVideo">＋ ڤیدیۆ</button>
+    <button class="secondary" id="choosePhoto">＋ وێنە</button>
+   </div>
+  </div>
 
-<div class="panel hidden" data-panel="text">
-<h3>🔤 Text</h3>
-<div class="field"><label>Text</label><input type="text" id="textInput" placeholder="دەقەکەت بنووسە"></div>
-<div class="field"><label>Size <span id="textSizeLabel">26px</span></label><input type="range" id="textSize" min="12" max="60" value="26"></div>
-<div class="field"><label>Text color</label><input type="color" id="textColor" value="#ffffff"></div>
-<button class="primary" id="addText">زیادکردنی دەق</button>
-<button class="btn" id="clearText">سڕینەوە</button>
-</div>
+  <div class="tool-area">
+   <div class="toolnav" id="toolnav">
+    <button class="tool active" data-tab="edit"><span>✂️</span>Edit</button>
+    <button class="tool" data-tab="audio"><span>🎵</span>Audio</button>
+    <button class="tool" data-tab="text"><span>🔤</span>Text</button>
+    <button class="tool" data-tab="effects"><span>✨</span>Effects</button>
+    <button class="tool" data-tab="overlay"><span>🗂️</span>Overlay</button>
+    <button class="tool" data-tab="captions"><span>💬</span>Captions</button>
+    <button class="tool" data-tab="filters"><span>🎨</span>Filters</button>
+    <button class="tool" data-tab="adjust"><span>☀️</span>Adjust</button>
+    <button class="tool" data-tab="stickers"><span>⭐</span>Stickers</button>
+    <button class="tool" data-tab="avatar"><span>👤</span>AI Avatar</button>
+    <button class="tool" data-tab="generate"><span>🪄</span>Generate</button>
+    <button class="tool" data-tab="ratio"><span>▣</span>Ratio</button>
+    <button class="tool" data-tab="background"><span>🌈</span>Background</button>
+   </div>
+  </div>
+ </div>
 
-<div class="panel hidden" data-panel="effects">
-<h3>✨ Effects</h3>
-<div class="toggle"><label for="glow">Glow</label><input id="glow" type="checkbox"></div>
-<div class="field"><label>Glow strength <span id="glowN">50%</span></label><input type="range" id="glowPower" min="0" max="100" value="50"></div>
-<div class="toggle"><label for="shake">Shake</label><input id="shake" type="checkbox"></div>
-<div class="toggle"><label for="blur">Blur</label><input id="blur" type="checkbox"></div>
-</div>
-
-<div class="panel hidden" data-panel="overlay">
-<h3>🗂️ Overlay</h3>
-<div class="field"><label>هەڵبژاردنی وێنەی سەرەوە</label><input type="file" id="overlayFile" accept="image/*"></div>
-<button class="btn" id="removeOverlay">سڕینەوەی Overlay</button>
-</div>
-
-<div class="panel hidden" data-panel="captions">
-<h3>💬 Captions</h3>
-<div class="field"><label>دەقی ژێرنووس</label><input type="text" id="captionInput" placeholder="دەقی ژێرنووس بنووسە"></div>
-<button class="primary" id="applyCaption">دانانی ژێرنووس</button>
-<button class="btn" id="clearCaption">سڕینەوە</button>
-<p class="small">ژێرنووسی دەستی دروست دەکات؛ ژێرنووسی ئۆتۆماتیکی پێویستی بە AI هەیە.</p>
-</div>
-
-<div class="panel hidden" data-panel="filters">
-<h3>🎨 Filters</h3>
-<div class="field"><label>هەڵبژاردنی فلتەر</label>
-<select id="filter">
-<option value="">Original</option>
-<option value="filter-vivid">Vivid</option>
-<option value="filter-mono">Black & White</option>
-<option value="filter-warm">Warm</option>
-<option value="filter-cool">Cool</option>
-<option value="filter-cinema">Cinema</option>
-</select>
-</div>
-</div>
-
-<div class="panel hidden" data-panel="adjust">
-<h3>☀️ Adjust</h3>
-<div class="field"><label>Brightness <span id="brightN">100%</span></label><input type="range" id="brightness" min="0" max="200" value="100"></div>
-<div class="field"><label>Contrast <span id="contrastN">100%</span></label><input type="range" id="contrast" min="0" max="200" value="100"></div>
-<div class="field"><label>Saturation <span id="saturateN">100%</span></label><input type="range" id="saturate" min="0" max="200" value="100"></div>
-<div class="field"><label>Blur <span id="blurN">0px</span></label><input type="range" id="blurAdjust" min="0" max="10" value="0"></div>
-<button class="btn" id="resetAdjust">Reset Adjust</button>
-</div>
-
-<div class="panel hidden" data-panel="stickers">
-<h3>⭐ Stickers</h3>
-<div class="grid2">
-<button class="btn stickerBtn" data-sticker="⭐">⭐ Star</button>
-<button class="btn stickerBtn" data-sticker="🔥">🔥 Fire</button>
-<button class="btn stickerBtn" data-sticker="❤️">❤️ Heart</button>
-<button class="btn stickerBtn" data-sticker="⚡">⚡ Energy</button>
-<button class="btn stickerBtn" data-sticker="🚗">🚗 Car</button>
-<button class="btn stickerBtn" data-sticker="👑">👑 Crown</button>
-</div>
-<button class="btn" id="clearSticker">سڕینەوەی Sticker</button>
-</div>
-
-<div class="panel hidden" data-panel="avatar">
-<h3>👤 AI Avatar</h3>
-<p class="small">دروستکردنی AI Avatar پێویستی بە API و سێرڤەری تایبەت هەیە. ڕووکاری بەشەکە ئامادەیە، بەڵام AI ـی ڕاستەقینە بەبێ ئەو پێکهاتانە کار ناکات.</p>
-<button class="btn" id="avatarInfo">زانیاری زیاتر</button>
-</div>
-
-<div class="panel hidden" data-panel="generate">
-<h3>🪄 Generate Media</h3>
-<p class="small">دروستکردنی وێنە و ڤیدیۆ بە AI پێویستی بە API و Backend هەیە.</p>
-<button class="btn" id="generateInfo">زانیاری زیاتر</button>
-</div>
-
-<div class="panel hidden" data-panel="ratio">
-<h3>▣ Aspect Ratio</h3>
-<div class="field"><label>قەبارەی پێشبینین</label>
-<select id="ratio">
-<option value="16/9">16:9 Landscape</option>
-<option value="9/16">9:16 Portrait</option>
-<option value="1/1">1:1 Square</option>
-<option value="4/5">4:5 Portrait</option>
-<option value="4/3">4:3 Classic</option>
-</select>
-</div>
-</div>
-
-<div class="panel hidden" data-panel="background">
-<h3>🌈 Background</h3>
-<div class="field"><label>ڕەنگی پاشبنەما</label><input type="color" id="backgroundColor" value="#030307"></div>
-<div class="field"><label>ڕەنگی دەق</label><input type="color" id="backgroundText" value="#ffffff"></div>
-<button class="btn" id="resetBackground">Reset Background</button>
-</div>
-</div>
-</aside>
-</div>
-
-<div class="panel">
-<h3>Export</h3>
-<div class="grid2">
-<button class="primary" id="exportInfo">📤 Export Video</button>
-<button class="btn" id="downloadImage">🖼️ Download Preview Image</button>
-</div>
-<p class="small">Export ـی ڤیدیۆی کۆتایی پێویستی بە Render Engine هەیە. ئەم وەشانە پێشبینین و پاشەکەوتکردنی پڕۆژە پشتگیری دەکات.</p>
-</div>
+ <div class="section-head">
+  <strong>Export</strong>
+  <span class="muted">VEXORA Studio</span>
+ </div>
+ <div class="grid2">
+  <button class="primary" id="exportInfo">📤 Export Video</button>
+  <button class="secondary" id="downloadImage">🖼️ وێنەی Preview</button>
+ </div>
+ <p class="small">Export ـی ڤیدیۆی تەواو پێویستی بە مۆتۆڕی ڕێندەرکردن هەیە. پێشبینین و پاشەکەوتکردنی پڕۆژە لەم وەشانەدا بەردەستن.</p>
 </section>
 
 <section id="projects" class="hidden">
-<div class="editor-head">
-<h2>📁 پڕۆژەکانم</h2>
-<button class="btn" id="backHomeProjects">گەڕانەوە</button>
-</div>
-<div id="projectList"></div>
+ <div class="section-head">
+  <h2>📁 پڕۆژەکانم</h2>
+  <button class="secondary" id="backHomeProjects">گەڕانەوە</button>
+ </div>
+ <div id="projectList"></div>
 </section>
 </main>
 
+<div class="tool-sheet hidden" id="toolSheet">
+ <div class="sheet-top">
+  <h3 id="sheetTitle">Edit</h3>
+  <button class="close-sheet" id="closeSheet">داخستن ✕</button>
+ </div>
+ <div id="sheetContent"></div>
+</div>
+
 <div class="toast" id="toast"></div>
+
 <input type="file" id="videoPicker" accept="video/*" hidden>
 <input type="file" id="photoPicker" accept="image/*" hidden>
+<input type="file" id="audioPicker" accept="audio/*" hidden>
+<input type="file" id="overlayPicker" accept="image/*" hidden>
+
+<audio id="audio" preload="metadata"></audio>
 
 <script>
 const $=id=>document.getElementById(id);
-const state={projectId:null,mediaType:null,mediaUrl:null,mediaName:"",audioUrl:null,overlayUrl:null};
-let db;
+const state={
+ projectId:null,mediaType:null,mediaUrl:null,mediaName:"",
+ audioUrl:null,audioName:"",overlayUrl:null,overlayName:"",
+ splitPoints:[],textValue:"",captionValue:"",filter:"",
+};
+let db=null;
+let toastTimer=null;
 
 function toast(message){
  const el=$("toast");
  el.textContent=message;
  el.style.display="block";
- clearTimeout(window.toastTimer);
- window.toastTimer=setTimeout(()=>el.style.display="none",2600);
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>el.style.display="none",2600);
 }
-
 function showSection(name){
  ["home","editor","projects"].forEach(id=>$(id).classList.toggle("hidden",id!==name));
+ $("toolSheet").classList.add("hidden");
  if(name==="projects")renderProjects();
+ if(name==="home")renderHomeProjects();
 }
-
-function formatTime(seconds){
- if(!Number.isFinite(seconds))return"00:00";
- return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(Math.floor(seconds%60)).padStart(2,"0");
+function openEditor(){showSection("editor")}
+function formatTime(s){
+ if(!Number.isFinite(s)||s<0)return"00:00";
+ return String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
 }
-
-function openEditor(){showSection("editor");}
-
+function updateTimeline(){
+ const duration=$("vid").duration||0;
+ const current=$("vid").currentTime||0;
+ $("now").textContent=formatTime(current);
+ $("duration").textContent=formatTime(duration);
+ $("seek").value=duration?current/duration*100:0;
+ $("playhead").style.left=duration?(current/duration*100)+"%":"0";
+ $("timelineNote").textContent=state.mediaName||"میدیا هەڵبژێرە بۆ دەستپێکردن.";
+}
 function resetMedia(){
  $("vid").pause();
  $("vid").removeAttribute("src");
@@ -341,79 +425,80 @@ function resetMedia(){
  $("vid").style.display="none";
  $("photo").style.display="none";
  $("empty").style.display="block";
- state.mediaUrl=null;
- state.mediaType=null;
- state.mediaName="";
- $("clip").textContent="Media";
+ if(state.mediaUrl)URL.revokeObjectURL(state.mediaUrl);
+ state.mediaUrl=null;state.mediaType=null;state.mediaName="";
+ $("videoClip").textContent="Media";
+ $("videoClip").style.width="0";
  $("duration").textContent="00:00";
  $("now").textContent="00:00";
  $("seek").value=0;
+ $("play").textContent="▶";
 }
-
 function loadMedia(file,type){
  if(!file)return;
  resetMedia();
  state.mediaUrl=URL.createObjectURL(file);
- state.mediaType=type;
- state.mediaName=file.name;
+ state.mediaType=type;state.mediaName=file.name;
  if(type==="video"){
   $("vid").src=state.mediaUrl;
   $("vid").style.display="block";
   $("vid").onloadedmetadata=()=>{
    $("duration").textContent=formatTime($("vid").duration);
-   $("trimEnd").value=Math.floor($("vid").duration);
-   $("clip").textContent=file.name;
+   $("videoClip").textContent=file.name;
+   $("videoClip").style.width="100%";
+   $("timelineNote").textContent="ڤیدیۆ ئامادەیە · "+formatTime($("vid").duration);
+   updateTimeline();
   };
  }else{
   $("photo").src=state.mediaUrl;
   $("photo").style.display="block";
-  $("clip").textContent=file.name;
+  $("videoClip").textContent=file.name;
+  $("videoClip").style.width="100%";
+  $("timelineNote").textContent="وێنە زیادکرا.";
  }
  $("empty").style.display="none";
  openEditor();
  toast("میدیا زیادکرا.");
 }
-
 function initDB(){
  return new Promise((resolve,reject)=>{
-  const request=indexedDB.open("VEXORA_STUDIO_DB",1);
+  const request=indexedDB.open("VEXORA_STUDIO_DB",2);
   request.onupgradeneeded=()=>{
    const database=request.result;
-   if(!database.objectStoreNames.contains("projects")){
+   if(!database.objectStoreNames.contains("projects"))
     database.createObjectStore("projects",{keyPath:"id"});
-   }
   };
-  request.onsuccess=()=>{db=request.result;resolve(db);};
+  request.onsuccess=()=>{db=request.result;resolve(db)};
   request.onerror=()=>reject(request.error);
  });
 }
-
-function getAllProjects(){
+function dbGetAll(){
  return new Promise((resolve,reject)=>{
-  const tx=db.transaction("projects","readonly");
-  const req=tx.objectStore("projects").getAll();
+  const req=db.transaction("projects","readonly").objectStore("projects").getAll();
   req.onsuccess=()=>resolve(req.result||[]);
   req.onerror=()=>reject(req.error);
  });
 }
-
+function fileBlob(url){
+ if(!url)return Promise.resolve(null);
+ return fetch(url).then(r=>r.blob());
+}
 async function saveProject(){
- if(!db){toast("Database ئامادە نییە.");return;}
- const project={
-  id:state.projectId||("vx-"+Date.now()),
-  name:$("projectName").value.trim()||"VEXORA Project",
-  mediaType:state.mediaType,
-  mediaName:state.mediaName,
-  mediaData:null,
-  updatedAt:Date.now(),
-  text:$("caption").textContent,
-  sticker:$("sticker").textContent
- };
+ if(!db){toast("Database ئامادە نییە.");return}
  try{
-  if(state.mediaUrl&&state.mediaType){
-   const response=await fetch(state.mediaUrl);
-   project.mediaData=await response.blob();
-  }
+  const mediaData=await fileBlob(state.mediaUrl);
+  const audioData=await fileBlob(state.audioUrl);
+  const overlayData=await fileBlob(state.overlayUrl);
+  const project={
+   id:state.projectId||"vx-"+Date.now(),
+   name:$("projectName").value.trim()||"VEXORA Project",
+   mediaType:state.mediaType,mediaName:state.mediaName,mediaData,
+   audioName:state.audioName,audioData,
+   overlayName:state.overlayName,overlayData,
+   text:$("caption").textContent,sticker:$("sticker").textContent,
+   filter:state.filter,splitPoints:state.splitPoints,
+   updatedAt:Date.now()
+  };
   const tx=db.transaction("projects","readwrite");
   tx.objectStore("projects").put(project);
   tx.oncomplete=()=>{
@@ -422,193 +507,348 @@ async function saveProject(){
    renderHomeProjects();
   };
   tx.onerror=()=>toast("هەڵە لە پاشەکەوتکردندا.");
- }catch(error){
-  toast("پاشەکەوتکردن سەرکەوتوو نەبوو.");
- }
+ }catch(e){toast("پاشەکەوتکردن سەرکەوتوو نەبوو.")}
 }
-
 function escapeHTML(value){
  return String(value||"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
-
 async function renderHomeProjects(){
  if(!db)return;
- const items=await getAllProjects();
- if(!items.length){
-  $("homeProjects").textContent="هێشتا پڕۆژەیەک نییە.";
-  return;
- }
- $("homeProjects").innerHTML=items.slice(-3).reverse().map(p=>
-  `<div class="toggle"><span>${escapeHTML(p.name)}</span><button class="btn" data-open="${p.id}">کردنەوە</button></div>`
- ).join("");
- $("homeProjects").querySelectorAll("[data-open]").forEach(b=>{
-  b.onclick=()=>openProject(b.dataset.open);
- });
+ try{
+  const items=await dbGetAll();
+  if(!items.length){
+   $("homeProjects").innerHTML='<div class="muted">هێشتا پڕۆژەیەک پاشەکەوت نەکراوە.</div>';
+   return;
+  }
+  $("homeProjects").innerHTML=items.sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,3).map(p=>`
+   <div class="project-row">
+    <div><div class="project-name">${escapeHTML(p.name)}</div><div class="project-date">${escapeHTML(p.mediaName||"بەبێ میدیا")}</div></div>
+    <button class="secondary" data-open="${escapeHTML(p.id)}">کردنەوە</button>
+   </div>`).join("");
+  $("homeProjects").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProject(b.dataset.open));
+ }catch(e){}
 }
-
 async function renderProjects(){
- const items=await getAllProjects();
- $("projectList").innerHTML=items.length?
- items.sort((a,b)=>b.updatedAt-a.updatedAt).map(p=>`
-  <div class="timeline">
-   <b>${escapeHTML(p.name)}</b>
-   <p class="small">${escapeHTML(p.mediaName||"بەبێ میدیا")}</p>
-   <div class="grid2">
-    <button class="primary" data-open="${p.id}">کردنەوە</button>
-    <button class="btn" data-delete="${p.id}">سڕینەوە</button>
-    <button class="btn" data-duplicate="${p.id}">Duplicate</button>
+ if(!db)return;
+ const items=await dbGetAll();
+ $("projectList").innerHTML=items.length?items.sort((a,b)=>b.updatedAt-a.updatedAt).map(p=>`
+  <div class="project-preview" style="margin-bottom:10px">
+   <div class="project-name">${escapeHTML(p.name)}</div>
+   <div class="project-date">${escapeHTML(p.mediaName||"بەبێ میدیا")}</div>
+   <div class="grid2" style="margin-top:12px">
+    <button class="primary" data-open="${escapeHTML(p.id)}">کردنەوە</button>
+    <button class="secondary" data-delete="${escapeHTML(p.id)}">سڕینەوە</button>
+    <button class="secondary" data-duplicate="${escapeHTML(p.id)}">Duplicate</button>
    </div>
-  </div>
- `).join(""):"<p class='muted'>هیچ پڕۆژەیەک نییە.</p>";
-
- $("projectList").querySelectorAll("[data-open]").forEach(b=>{
-  b.onclick=()=>openProject(b.dataset.open);
- });
- $("projectList").querySelectorAll("[data-delete]").forEach(b=>{
-  b.onclick=()=>deleteProject(b.dataset.delete);
- });
- $("projectList").querySelectorAll("[data-duplicate]").forEach(b=>{
-  b.onclick=()=>duplicateProject(b.dataset.duplicate);
- });
+  </div>`).join(""):'<p class="muted">هیچ پڕۆژەیەک نییە.</p>';
+ $("projectList").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openProject(b.dataset.open));
+ $("projectList").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteProject(b.dataset.delete));
+ $("projectList").querySelectorAll("[data-duplicate]").forEach(b=>b.onclick=()=>duplicateProject(b.dataset.duplicate));
 }
-
 function openProject(id){
- db.transaction("projects","readonly").objectStore("projects").get(id).onsuccess=e=>{
-  const p=e.target.result;
-  if(!p)return;
+ const req=db.transaction("projects","readonly").objectStore("projects").get(id);
+ req.onsuccess=()=>{
+  const p=req.result;if(!p)return;
   state.projectId=p.id;
-  $("projectName").value=p.name;
+  $("projectName").value=p.name||"VEXORA Project";
   $("caption").textContent=p.text||"";
   $("sticker").textContent=p.sticker||"";
+  state.splitPoints=p.splitPoints||[];
+  state.filter=p.filter||"";
   if(p.mediaData){
-   const file=new File([p.mediaData],p.mediaName||"media",{type:p.mediaData.type});
-   loadMedia(file,p.mediaType||"video");
-  }else{
-   resetMedia();
-   openEditor();
+   const f=new File([p.mediaData],p.mediaName||"media",{type:p.mediaData.type});
+   loadMedia(f,p.mediaType||"video");
+  }else{resetMedia();openEditor()}
+  if(p.audioData){
+   const f=new File([p.audioData],p.audioName||"audio",{type:p.audioData.type});
+   setAudio(f);
+  }
+  if(p.overlayData){
+   const f=new File([p.overlayData],p.overlayName||"overlay",{type:p.overlayData.type});
+   setOverlay(f);
   }
   toast("پڕۆژەکە کرایەوە.");
  };
 }
-
 function deleteProject(id){
  const tx=db.transaction("projects","readwrite");
  tx.objectStore("projects").delete(id);
  tx.oncomplete=()=>{
   if(state.projectId===id)state.projectId=null;
   toast("پڕۆژەکە سڕایەوە.");
-  renderProjects();
-  renderHomeProjects();
+  renderProjects();renderHomeProjects();
  };
 }
-
 async function duplicateProject(id){
- const tx=db.transaction("projects","readonly");
- tx.objectStore("projects").get(id).onsuccess=e=>{
-  const p=e.target.result;
-  if(!p)return;
+ const req=db.transaction("projects","readonly").objectStore("projects").get(id);
+ req.onsuccess=()=>{
+  const p=req.result;if(!p)return;
   const copy={...p,id:"vx-"+Date.now(),name:p.name+" Copy",updatedAt:Date.now()};
-  const write=db.transaction("projects","readwrite");
-  write.objectStore("projects").put(copy);
-  write.oncomplete=()=>{
-   toast("کۆپی پڕۆژە دروستکرا.");
-   renderProjects();
-   renderHomeProjects();
-  };
+  const tx=db.transaction("projects","readwrite");
+  tx.objectStore("projects").put(copy);
+  tx.oncomplete=()=>{toast("کۆپی پڕۆژە دروستکرا.");renderProjects();renderHomeProjects()};
  };
 }
-
-function updatePreviewFilter(){
- const filter=$("filter").value;
- ["vid","photo"].forEach(id=>{
-  $(id).className=filter;
-  $(id).style.filter=
-   `brightness(${$("brightness").value}%) contrast(${$("contrast").value}%) saturate(${$("saturate").value}%) blur(${$("blurAdjust").value}px)`;
- });
+function setAudio(file){
+ if(!file)return;
+ if(state.audioUrl)URL.revokeObjectURL(state.audioUrl);
+ state.audioUrl=URL.createObjectURL(file);state.audioName=file.name;
+ $("audio").src=state.audioUrl;
+ $("audioClip").style.display="flex";
+ $("audioClip").style.width="100%";
+ $("audioClip").textContent=file.name;
+ toast("دەنگ زیادکرا.");
 }
-
-function setVideoFilter(){
- const classes=["glow","shake","blur"];
- $("vid").classList.remove(...classes);
- $("photo").classList.remove(...classes);
- if($("glow").checked){
-  $("vid").classList.add("glow");
-  $("photo").classList.add("glow");
- }
- if($("shake").checked){
-  $("vid").classList.add("shake");
-  $("photo").classList.add("shake");
- }
- if($("blur").checked){
-  $("vid").classList.add("blur");
-  $("photo").classList.add("blur");
- }
- updatePreviewFilter();
+function setOverlay(file){
+ if(!file)return;
+ if(state.overlayUrl)URL.revokeObjectURL(state.overlayUrl);
+ state.overlayUrl=URL.createObjectURL(file);state.overlayName=file.name;
+ $("overlayImg").src=state.overlayUrl;
+ $("overlayClip").style.display="flex";
+ $("overlayClip").style.width="100%";
+ $("overlayClip").textContent=file.name;
+ toast("Overlay زیادکرا.");
 }
-
-function updateTime(){
- const v=$("vid");
- if(!Number.isFinite(v.duration))return;
- $("now").textContent=formatTime(v.currentTime);
- $("seek").value=v.duration?Math.floor(v.currentTime/v.duration*100):0;
+function updateFilters(){
+ const filter=state.filter;
+ const target=state.mediaType==="video"?$("vid"):$("photo");
+ target.style.filter=filter;
 }
-
-function startTrim(){
- const v=$("vid");
- const start=Math.max(0,Number($("trimStart").value)||0);
- const end=Number($("trimEnd").value)||v.duration;
- if(!Number.isFinite(v.duration)||start>=end||end>v.duration){
-  toast("کاتی Trim بە دروستی دابنێ.");
-  return;
+function addSplit(){
+ if(state.mediaType!=="video"){toast("بۆ دابڕین ڤیدیۆ هەڵبژێرە.");return}
+ const t=$("vid").currentTime;
+ if(t<=0||t>=$("vid").duration){toast("کاتێکی دروست بۆ دابڕین هەڵبژێرە.");return}
+ state.splitPoints.push(t);
+ state.splitPoints.sort((a,b)=>a-b);
+ $("timelineNote").textContent="نیشانەی دابڕین زیادکرا لە "+formatTime(t);
+ toast("نیشانەی دابڕین زیادکرا.");
+}
+function sheet(title,html){
+ $("sheetTitle").textContent=title;
+ $("sheetContent").innerHTML=html;
+ $("toolSheet").classList.remove("hidden");
+}
+function openTool(tab){
+ document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ const sheets={
+ edit:`<h3>✂️ دەستکاری</h3>
+ <div class="field"><label>خێرایی پخشکردن</label><select id="speed"><option value=".5">0.5x</option><option value=".75">0.75x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></div>
+ <div class="grid2"><div class="field"><label>Trim Start</label><input type="number" id="trimStart" min="0" value="0"></div><div class="field"><label>Trim End</label><input type="number" id="trimEnd" min="0" value="0"></div></div>
+ <div class="grid2"><button class="primary" id="applyTrim">جێبەجێکردنی Trim</button><button class="secondary" id="resetTrim">Reset</button></div>
+ <p class="small">Trim لە پێشبینین سنووری پخشکردن دیاری دەکات.</p>`,
+ audio:`<h3>🎵 دەنگ</h3>
+ <button class="primary" id="pickAudio">＋ زیادکردنی فایلێکی دەنگ</button>
+ <audio id="audioPreview" controls style="width:100%;margin-top:12px"></audio>
+ <div class="field"><label>دەنگی فایل <span id="audioVolN">100%</span></label><input type="range" id="audioVol" min="0" max="100" value="100"></div>
+ <div class="field"><label>دەنگی ڤیدیۆ <span id="videoVolN">100%</span></label><input type="range" id="videoVol" min="0" max="100" value="100"></div>
+ <button class="secondary" id="removeAudio">لابردنی دەنگ</button>`,
+ text:`<h3>🔤 زیادکردنی دەق</h3>
+ <div class="field"><label>دەقەکەت</label><input type="text" id="textInput" placeholder="دەقەکەت بنووسە"></div>
+ <div class="field"><label>قەبارە <span id="textSizeN">25px</span></label><input type="range" id="textSize" min="12" max="60" value="25"></div>
+ <div class="field"><label>ڕەنگ</label><input type="color" id="textColor" value="#ffffff"></div>
+ <div class="grid2"><button class="primary" id="addText">زیادکردنی دەق</button><button class="secondary" id="clearText">سڕینەوە</button></div>`,
+ effects:`<h3>✨ کاریگەرییەکان</h3>
+ <div class="toggle"><span>Glow</span><input type="checkbox" id="glow"></div>
+ <div class="toggle"><span>Shake</span><input type="checkbox" id="shake"></div>
+ <div class="toggle"><span>Blur</span><input type="checkbox" id="blur"></div>
+ <div class="field"><label>هێزی Glow <span id="glowN">50%</span></label><input type="range" id="glowPower" min="0" max="100" value="50"></div>`,
+ overlay:`<h3>🗂️ Overlay</h3>
+ <button class="primary" id="pickOverlay">＋ زیادکردنی وێنەی سەرەوە</button>
+ <button class="secondary" id="removeOverlay" style="margin-right:6px">لابردن</button>
+ <p class="small">وێنەی زیادکراو لەسەر پێشبینینی ڤیدیۆ پیشان دەدرێت.</p>`,
+ captions:`<h3>💬 ژێرنووس</h3>
+ <div class="field"><label>دەقی ژێرنووس</label><input type="text" id="captionInput" placeholder="ژێرنووس بنووسە"></div>
+ <button class="primary" id="applyCaption">دانانی ژێرنووس</button>
+ <button class="secondary" id="clearCaption">سڕینەوە</button>
+ <p class="small">ژێرنووسی دەستی بەردەستە؛ ژێرنووسی ئۆتۆماتیکی پێویستی بە AI هەیە.</p>`,
+ filters:`<h3>🎨 فلتەر</h3>
+ <div class="grid3">
+ <button class="option" data-filter="">Original</button>
+ <button class="option" data-filter="saturate(1.6) contrast(1.1)">Vivid</button>
+ <button class="option" data-filter="grayscale(1)">B&W</button>
+ <button class="option" data-filter="sepia(.35)">Warm</button>
+ <button class="option" data-filter="hue-rotate(15deg)">Cool</button>
+ <button class="option" data-filter="contrast(1.3) saturate(.8)">Cinema</button>
+ </div>`,
+ adjust:`<h3>☀️ ڕێکخستن</h3>
+ <div class="field"><label>Brightness <span id="brightN">100%</span></label><input type="range" id="brightness" min="0" max="200" value="100"></div>
+ <div class="field"><label>Contrast <span id="contrastN">100%</span></label><input type="range" id="contrast" min="0" max="200" value="100"></div>
+ <div class="field"><label>Saturation <span id="saturateN">100%</span></label><input type="range" id="saturate" min="0" max="200" value="100"></div>
+ <div class="field"><label>Blur <span id="blurN">0px</span></label><input type="range" id="blurAdjust" min="0" max="10" value="0"></div>
+ <button class="secondary" id="resetAdjust">Reset Adjust</button>`,
+ stickers:`<h3>⭐ Sticker</h3>
+ <div class="grid3">
+ <button class="option stickerBtn" data-sticker="⭐">⭐</button>
+ <button class="option stickerBtn" data-sticker="🔥">🔥</button>
+ <button class="option stickerBtn" data-sticker="❤️">❤️</button>
+ <button class="option stickerBtn" data-sticker="⚡">⚡</button>
+ <button class="option stickerBtn" data-sticker="🚗">🚗</button>
+ <button class="option stickerBtn" data-sticker="👑">👑</button>
+ </div><button class="secondary" id="clearSticker" style="margin-top:10px">سڕینەوە</button>`,
+ avatar:`<h3>👤 AI Avatar</h3><p class="small">دروستکردنی AI Avatar پێویستی بە API و Backend هەیە. ڕووکاری بەشەکە ئامادەیە، بەڵام خزمەتگوزاری AI پێویستی بە پێکهاتەی سێرڤەر هەیە.</p><button class="secondary" id="avatarInfo">زانیاری زیاتر</button>`,
+ generate:`<h3>🪄 Generate Media</h3><p class="small">دروستکردنی وێنە و ڤیدیۆ بە AI پێویستی بە API و Backend هەیە.</p><button class="secondary" id="generateInfo">زانیاری زیاتر</button>`,
+ ratio:`<h3>▣ Aspect Ratio</h3>
+ <div class="grid2">
+ <button class="option" data-ratio="9/16">9:16 Story</button>
+ <button class="option" data-ratio="16/9">16:9 YouTube</button>
+ <button class="option" data-ratio="1/1">1:1 Square</button>
+ <button class="option" data-ratio="4/5">4:5 Portrait</button>
+ <button class="option" data-ratio="4/3">4:3 Classic</button>
+ </div>`,
+ background:`<h3>🌈 پاشبنەما</h3>
+ <div class="field"><label>ڕەنگی پاشبنەما</label><input type="color" id="backgroundColor" value="#101018"></div>
+ <div class="field"><label>ڕەنگی دەق</label><input type="color" id="backgroundText" value="#ffffff"></div>
+ <button class="secondary" id="resetBackground">Reset Background</button>`
+ };
+ sheet(tab.toUpperCase(),sheets[tab]||sheets.edit);
+ bindSheet(tab);
+}
+function bindSheet(tab){
+ const on=(id,event,fn)=>{const el=$(id);if(el)el.addEventListener(event,fn)};
+ if(tab==="edit"){
+  on("speed","change",e=>$("vid").playbackRate=Number(e.target.value));
+  on("applyTrim","click",()=>{
+   const v=$("vid"),start=Number($("trimStart").value)||0,end=Number($("trimEnd").value)||v.duration;
+   if(state.mediaType!=="video"||!Number.isFinite(v.duration)||start>=end||end>v.duration){toast("کاتی Trim بە دروستی دابنێ.");return}
+   v.dataset.trimStart=start;v.dataset.trimEnd=end;v.currentTime=start;toast("Trim Preview ئامادەیە.");
+  });
+  on("resetTrim","click",()=>{$("vid").dataset.trimStart="0";$("vid").dataset.trimEnd="";$("trimStart").value=0;$("trimEnd").value=Math.floor($("vid").duration||0);toast("Trim Reset کرا.")});
  }
- v.currentTime=start;
- v.dataset.trimStart=start;
- v.dataset.trimEnd=end;
- toast("Trim Preview ئامادەیە.");
+ if(tab==="audio"){
+  on("pickAudio","click",()=>$("audioPicker").click());
+  on("audioVol","input",e=>{ $("audio").volume=e.target.value/100;$("audioVolN").textContent=e.target.value+"%";});
+  on("videoVol","input",e=>{ $("vid").volume=e.target.value/100;$("videoVolN").textContent=e.target.value+"%";});
+  on("removeAudio","click",()=>{
+   $("audio").pause();$("audio").removeAttribute("src");
+   if(state.audioUrl)URL.revokeObjectURL(state.audioUrl);
+   state.audioUrl=null;state.audioName="";
+   $("audioClip").style.display="none";toast("دەنگ لابرا.");
+  });
+  if(state.audioUrl)$("audioPreview").src=state.audioUrl;
+ }
+ if(tab==="text"){
+  on("textSize","input",e=>{$("textSizeN").textContent=e.target.value+"px";$("caption").style.fontSize=e.target.value+"px"});
+  on("addText","click",()=>{
+   state.textValue=$("textInput").value;
+   $("caption").textContent=state.textValue;
+   $("caption").style.fontSize=$("textSize").value+"px";
+   $("caption").style.color=$("textColor").value;
+   $("textClip").style.display=state.textValue?"flex":"none";
+   $("textClip").style.width=state.textValue?"100%":"0";
+   $("textClip").textContent=state.textValue||"Text";
+   toast("دەق زیادکرا.");
+  });
+  on("clearText","click",()=>{$("caption").textContent="";state.textValue="";$("textClip").style.display="none"});
+ }
+ if(tab==="effects"){
+  const apply=()=>{
+   const target=state.mediaType==="video"?$("vid"):$("photo");
+   target.classList.toggle("glow",$("glow").checked);
+   target.classList.toggle("shake",$("shake").checked);
+   target.classList.toggle("blur",$("blur").checked);
+  };
+  ["glow","shake","blur"].forEach(id=>on(id,"change",apply));
+  on("glowPower","input",e=>$("glowN").textContent=e.target.value+"%");
+ }
+ if(tab==="overlay"){
+  on("pickOverlay","click",()=>$("overlayPicker").click());
+  on("removeOverlay","click",()=>{
+   $("overlayImg").removeAttribute("src");
+   if(state.overlayUrl)URL.revokeObjectURL(state.overlayUrl);
+   state.overlayUrl=null;state.overlayName="";
+   $("overlayClip").style.display="none";toast("Overlay لابرا.");
+  });
+ }
+ if(tab==="captions"){
+  on("applyCaption","click",()=>{
+   state.captionValue=$("captionInput").value;
+   $("caption").textContent=state.captionValue;
+   $("textClip").style.display=state.captionValue?"flex":"none";
+   $("textClip").style.width=state.captionValue?"100%":"0";
+   $("textClip").textContent="Caption";
+   toast("ژێرنووس زیادکرا.");
+  });
+  on("clearCaption","click",()=>{$("caption").textContent="";state.captionValue="";$("textClip").style.display="none"});
+ }
+ if(tab==="filters"){
+  document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{
+   state.filter=b.dataset.filter;
+   updateFilters();
+   document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));
+  });
+ }
+ if(tab==="adjust"){
+  const update=()=>{
+   const target=state.mediaType==="video"?$("vid"):$("photo");
+   target.style.filter=`${state.filter} brightness(${$("brightness").value}%) contrast(${$("contrast").value}%) saturate(${$("saturate").value}%) blur(${$("blurAdjust").value}px)`;
+   $("brightN").textContent=$("brightness").value+"%";
+   $("contrastN").textContent=$("contrast").value+"%";
+   $("saturateN").textContent=$("saturate").value+"%";
+   $("blurN").textContent=$("blurAdjust").value+"px";
+  };
+  ["brightness","contrast","saturate","blurAdjust"].forEach(id=>on(id,"input",update));
+  on("resetAdjust","click",()=>{
+   $("brightness").value=100;$("contrast").value=100;$("saturate").value=100;$("blurAdjust").value=0;update();
+  });
+ }
+ if(tab==="stickers"){
+  document.querySelectorAll(".stickerBtn").forEach(b=>b.onclick=()=>{$("sticker").textContent=b.dataset.sticker;toast("Sticker زیادکرا.")});
+  on("clearSticker","click",()=>{$("sticker").textContent=""});
+ }
+ if(tab==="avatar")on("avatarInfo","click",()=>toast("AI Avatar پێویستی بە API و Backend هەیە."));
+ if(tab==="generate")on("generateInfo","click",()=>toast("Generate Media پێویستی بە API و Backend هەیە."));
+ if(tab==="ratio"){
+  document.querySelectorAll("[data-ratio]").forEach(b=>b.onclick=()=>{
+   $("preview").style.aspectRatio=b.dataset.ratio;
+   document.querySelectorAll("[data-ratio]").forEach(x=>x.classList.toggle("active",x===b));
+  });
+ }
+ if(tab==="background"){
+  on("backgroundColor","input",e=>$("preview").style.background=e.target.value);
+  on("backgroundText","input",e=>$("caption").style.color=e.target.value);
+  on("resetBackground","click",()=>{
+   $("preview").style.background="#101018";$("caption").style.color="#fff";
+   $("backgroundColor").value="#101018";$("backgroundText").value="#ffffff";
+  });
+ }
 }
-
 function bindEvents(){
  $("newVideo").onclick=()=>$("videoPicker").click();
  $("newPhoto").onclick=()=>$("photoPicker").click();
  $("chooseVideo").onclick=()=>$("videoPicker").click();
  $("choosePhoto").onclick=()=>$("photoPicker").click();
- $("videoPicker").onchange=e=>loadMedia(e.target.files[0],"video");
- $("photoPicker").onchange=e=>loadMedia(e.target.files[0],"photo");
+ $("addMedia").onclick=()=>$("videoPicker").click();
+ $("videoPicker").onchange=e=>{loadMedia(e.target.files[0],"video");e.target.value=""};
+ $("photoPicker").onchange=e=>{loadMedia(e.target.files[0],"photo");e.target.value=""};
+ $("audioPicker").onchange=e=>{setAudio(e.target.files[0]);e.target.value=""};
+ $("overlayPicker").onchange=e=>{setOverlay(e.target.files[0]);e.target.value=""};
 
  $("homeTop").onclick=()=>showSection("home");
  $("projectsTop").onclick=()=>showSection("projects");
  $("goProjects").onclick=()=>showSection("projects");
- $("goEditor").onclick=()=>openEditor();
+ $("seeProjects").onclick=()=>showSection("projects");
+ $("goEditor").onclick=openEditor;
  $("backHome").onclick=()=>showSection("home");
  $("backHomeProjects").onclick=()=>showSection("home");
-
  $("save").onclick=saveProject;
+ $("closeSheet").onclick=()=>$("toolSheet").classList.add("hidden");
+
+ document.querySelectorAll(".tool").forEach(b=>b.onclick=()=>openTool(b.dataset.tab));
 
  $("play").onclick=()=>{
-  if(state.mediaType!=="video"){
-   toast("تکایە سەرەتا ڤیدیۆ هەڵبژێرە.");
-   return;
-  }
+  if(state.mediaType!=="video"){toast("سەرەتا ڤیدیۆ هەڵبژێرە.");return}
   const v=$("vid");
   if(v.paused){
    v.play().then(()=>$("play").textContent="Ⅱ").catch(()=>toast("پخشکردن نەکرا."));
-  }else{
-   v.pause();
-   $("play").textContent="▶";
-  }
+  }else{v.pause();$("play").textContent="▶"}
  };
-
  $("restart").onclick=()=>{
-  if(state.mediaType==="video"){
-   $("vid").currentTime=0;
-   $("vid").play();
-  }
+  if(state.mediaType==="video"){$("vid").currentTime=0;$("vid").play();$("play").textContent="Ⅱ"}
  };
-
  $("vid").ontimeupdate=()=>{
-  updateTime();
+  updateTimeline();
   const end=Number($("vid").dataset.trimEnd);
   if(end&&$("vid").currentTime>=end){
    $("vid").pause();
@@ -617,161 +857,36 @@ function bindEvents(){
   }
  };
  $("vid").onended=()=>$("play").textContent="▶";
-
  $("seek").oninput=e=>{
   if(state.mediaType==="video"&&Number.isFinite($("vid").duration)){
    $("vid").currentTime=$("vid").duration*Number(e.target.value)/100;
   }
  };
+ $("split").onclick=addSplit;
 
- $("speed").onchange=e=>$("vid").playbackRate=Number(e.target.value);
- $("applyTrim").onclick=startTrim;
-
- document.querySelectorAll(".tool").forEach(button=>{
-  button.onclick=()=>{
-   document.querySelectorAll(".tool").forEach(b=>b.classList.remove("active"));
-   button.classList.add("active");
-   document.querySelectorAll("[data-panel]").forEach(panel=>{
-    panel.classList.toggle("hidden",panel.dataset.panel!==button.dataset.tab);
-   });
-  };
- });
-
- $("addText").onclick=()=>{
-  $("caption").textContent=$("textInput").value;
-  $("caption").style.fontSize=$("textSize").value+"px";
-  $("caption").style.color=$("textColor").value;
-  toast("دەق زیادکرا.");
- };
- $("clearText").onclick=()=>$("caption").textContent="";
- $("textSize").oninput=e=>{
-  $("textSizeLabel").textContent=e.target.value+"px";
-  $("caption").style.fontSize=e.target.value+"px";
- };
-
- $("audioFile").onchange=e=>{
-  const file=e.target.files[0];
-  if(!file)return;
-  if(state.audioUrl)URL.revokeObjectURL(state.audioUrl);
-  state.audioUrl=URL.createObjectURL(file);
-  $("audio").src=state.audioUrl;
-  toast("فایلی دەنگ زیادکرا.");
- };
- $("removeAudio").onclick=()=>{
-  $("audio").pause();
-  $("audio").removeAttribute("src");
-  if(state.audioUrl)URL.revokeObjectURL(state.audioUrl);
-  state.audioUrl=null;
-  toast("دەنگ لابرا.");
- };
- $("audioVol").oninput=e=>{
-  $("audio").volume=Number(e.target.value)/100;
-  $("audioVolLabel").textContent=e.target.value+"%";
- };
- $("videoVol").oninput=e=>{
-  $("vid").volume=Number(e.target.value)/100;
-  $("videoVolLabel").textContent=e.target.value+"%";
- };
-
- $("overlayFile").onchange=e=>{
-  const file=e.target.files[0];
-  if(!file)return;
-  if(state.overlayUrl)URL.revokeObjectURL(state.overlayUrl);
-  state.overlayUrl=URL.createObjectURL(file);
-  $("overlayImg").src=state.overlayUrl;
- };
- $("removeOverlay").onclick=()=>{
-  $("overlayImg").removeAttribute("src");
-  if(state.overlayUrl)URL.revokeObjectURL(state.overlayUrl);
-  state.overlayUrl=null;
- };
-
- $("applyCaption").onclick=()=>{
-  $("caption").textContent=$("captionInput").value;
-  toast("ژێرنووس زیادکرا.");
- };
- $("clearCaption").onclick=()=>$("caption").textContent="";
-
- $("filter").onchange=updatePreviewFilter;
- ["brightness","contrast","saturate","blurAdjust"].forEach(id=>{
-  $(id).oninput=()=>{
-   const labels={
-    brightness:"brightN",
-    contrast:"contrastN",
-    saturate:"saturateN",
-    blurAdjust:"blurN"
-   };
-   $(labels[id]).textContent=id==="blurAdjust"?$(id).value+"px":$(id).value+"%";
-   updatePreviewFilter();
-  };
- });
-
- $("resetAdjust").onclick=()=>{
-  $("brightness").value=100;
-  $("contrast").value=100;
-  $("saturate").value=100;
-  $("blurAdjust").value=0;
-  ["brightness","contrast","saturate","blurAdjust"].forEach(id=>$(id).oninput());
- };
-
- ["glow","shake","blur"].forEach(id=>$(id).onchange=setVideoFilter);
- $("glowPower").oninput=e=>$("glowN").textContent=e.target.value+"%";
-
- document.querySelectorAll(".stickerBtn").forEach(button=>{
-  button.onclick=()=>{$("sticker").textContent=button.dataset.sticker;};
- });
- $("clearSticker").onclick=()=>$("sticker").textContent="";
-
- $("ratio").onchange=e=>$("preview").style.aspectRatio=e.target.value;
- $("backgroundColor").oninput=e=>$("preview").style.background=e.target.value;
- $("backgroundText").oninput=e=>$("caption").style.color=e.target.value;
-
- $("resetBackground").onclick=()=>{
-  $("preview").style.background="#030307";
-  $("caption").style.color="#ffffff";
-  $("backgroundColor").value="#030307";
-  $("backgroundText").value="#ffffff";
- };
-
- $("avatarInfo").onclick=()=>toast("AI Avatar پێویستی بە API و سێرڤەر هەیە.");
- $("generateInfo").onclick=()=>toast("Generate Media پێویستی بە API و سێرڤەر هەیە.");
- $("exportInfo").onclick=()=>toast("Export ـی ڤیدیۆی کۆتایی هێشتا Render Engine دەوێت.");
-
+ $("exportInfo").onclick=()=>toast("Export ـی ڤیدیۆی تەواو پێویستی بە Render Engine هەیە.");
  $("downloadImage").onclick=()=>{
   const media=state.mediaType==="video"?$("vid"):$("photo");
-  if(!state.mediaType){
-   toast("سەرەتا میدیا هەڵبژێرە.");
-   return;
-  }
-  const w=media.videoWidth||media.naturalWidth;
-  const h=media.videoHeight||media.naturalHeight;
-  if(!w||!h){
-   toast("میدیاکە ئامادە نییە.");
-   return;
-  }
-  const canvas=document.createElement("canvas");
-  canvas.width=w;
-  canvas.height=h;
+  if(!state.mediaType){toast("سەرەتا میدیا هەڵبژێرە.");return}
+  const w=media.videoWidth||media.naturalWidth,h=media.videoHeight||media.naturalHeight;
+  if(!w||!h){toast("میدیاکە ئامادە نییە.");return}
+  const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext("2d");
   try{
    ctx.drawImage(media,0,0,w,h);
-   const a=document.createElement("a");
-   a.download="VEXORA-Preview.png";
-   a.href=canvas.toDataURL("image/png");
-   a.click();
-  }catch(error){
-   toast("نەتوانرا وێنەکە دابەزێندرێت.");
-  }
+   const a=document.createElement("a");a.download="VEXORA-Preview.png";
+   a.href=canvas.toDataURL("image/png");a.click();
+  }catch(e){toast("نەتوانرا وێنەکە دابەزێندرێت.")}
  };
 }
-
 initDB().then(()=>{
  bindEvents();
  renderHomeProjects();
 }).catch(()=>{
- toast("کێشەی پاشەکەوتکردن هەیە.");
  bindEvents();
+ toast("کێشەی پاشەکەوتکردن هەیە.");
 });
 </script>
+<div class="footer">VEXORA VIDEO STUDIO · CREATED BY H 4 M A · © 2026</div>
 </body>
 </html>
