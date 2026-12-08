@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
@@ -75,6 +76,7 @@ header{height:58px;background:#101019;border-bottom:1px solid var(--line);displa
 .field{margin:12px 0}
 .field label{display:block;font-size:12px;color:#bbb;margin-bottom:8px}
 .field input[type=text],.field input[type=number],.field textarea,.field select,.search{width:100%;background:#252532;color:white;border:1px solid #414151;border-radius:9px;padding:11px;outline:none}
+.field input[type=number]:focus{border-color:var(--purple)}
 .field input[type=range]{width:100%;accent-color:var(--purple)}
 .field input[type=color]{width:100%;height:40px;background:#252532;border:0}
 .action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -88,6 +90,8 @@ header{height:58px;background:#101019;border-bottom:1px solid var(--line);displa
 #fileVideo,#filePhoto,#fileAudio,#fileOverlay{display:none}
 footer{text-align:center;color:#777;font-size:10px;padding:25px}
 .note{font-size:11px;color:#aaa;line-height:1.7}
+.trim-status{font-size:11px;margin:8px 0;color:var(--green)}
+.trim-invalid{color:#ff8585!important}
 @media(min-width:750px){
 #editor{height:calc(100vh - 58px);max-width:950px;margin:auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .preview-wrap{flex-basis:40%;max-height:420px}
@@ -320,8 +324,8 @@ function selectClip(i){
    if(!clip.duration||clip.duration<=0)clip.duration=p.duration;
    if(!clip.end||clip.end<=0)clip.end=p.duration;
    clip.end=Math.min(clip.end,p.duration);
-   const start=Math.min(clipStart(clip),Math.max(0,p.duration-.05));
-   try{p.currentTime=start}catch(e){}
+   clip.start=Math.max(0,Math.min(clip.start,p.duration-.05));
+   try{p.currentTime=clipStart(clip)}catch(e){}
    renderTimeline();
    if(wasPlaying&&playingSequence)playCurrentClip();
   };
@@ -363,7 +367,7 @@ function renderTimeline(){
  $('textTrack').innerHTML=(state.text||state.caption)?`<div class="clip text-clip"><small>${escapeHTML(state.text||state.caption)}</small></div>`:'';
  const p=$('preview'),c=state.clips[state.selected];
  const d=c?clipLength(c):0;
- const current=c&&c.type==='video'?Math.max(0,p.currentTime-clipStart(c)):0;
+ const current=c&&c.type==='video'?Math.max(0,Math.min(d,p.currentTime-clipStart(c))):0;
  $('durationLabel').textContent=formatTime(d);
  $('currentTime').textContent=formatTime(current)+' / '+formatTime(d);
 }
@@ -372,9 +376,7 @@ $('preview').addEventListener('timeupdate',()=>{
  if(!state.clips.length||!playingSequence)return;
  const c=state.clips[state.selected];
  if(!c||c.type!=='video')return;
- if($('preview').currentTime>=clipEnd(c)-.04){
-  advanceClip();
- }
+ if($('preview').currentTime>=clipEnd(c)-.04)advanceClip();
  renderTimeline();
 });
 
@@ -402,7 +404,7 @@ function playCurrentClip(){
  }
  const p=$('preview');
  const start=clipStart(c);
- try{if(p.currentTime<start||p.currentTime>=clipEnd(c))p.currentTime=start}catch(e){}
+ try{if(p.currentTime<start||p.currentTime>=clipEnd(c)-.03)p.currentTime=start}catch(e){}
  p.playbackRate=state.speed;
  p.play().then(()=>{$('playBtn').textContent='Ⅱ'}).catch(()=>{
   playingSequence=false;$('playBtn').textContent='▶';
@@ -488,8 +490,7 @@ function splitClip(){
  const cut=p.currentTime;
  const start=clipStart(c),end=clipEnd(c);
  if(!isFinite(cut)||cut<=start+.05||cut>=end-.05){
-  toast('شوێنێک لە ناو کلیپەکەدا هەڵبژێرە');
-  return;
+  toast('شوێنێک لە ناو کلیپەکەدا هەڵبژێرە');return;
  }
  stopPlayback();
  const first={...c,id:String(Date.now())+'a',start:start,end:cut};
@@ -502,18 +503,66 @@ function splitClip(){
  toast('کلیپەکە بە سەرکەوتوویی دابەش کرا');
 }
 
-function trimClip(){
+/* TRIM UPGRADE */
+function waitForMetadata(p){
+ return new Promise((resolve,reject)=>{
+  if(p.readyState>=1&&Number.isFinite(p.duration)&&p.duration>0){resolve();return}
+  const done=()=>{cleanup();resolve()};
+  const fail=()=>{cleanup();reject(new Error('نەتوانرا ماوەی ڤیدیۆ بخوێندرێتەوە'))};
+  const cleanup=()=>{
+   p.removeEventListener('loadedmetadata',done);
+   p.removeEventListener('error',fail);
+  };
+  p.addEventListener('loadedmetadata',done,{once:true});
+  p.addEventListener('error',fail,{once:true});
+ });
+}
+
+async function trimClip(){
  if(!state.clips.length){toast('سەرەتا کلیپ زیاد بکە');return}
  const c=state.clips[state.selected];
  if(c.type!=='video'){toast('بۆ Trim کلیپی ڤیدیۆیی هەڵبژێرە');return}
- const start=clipStart(c),end=clipEnd(c);
- openSheet('TRIM - دەستکاریکردنی کات',`
- <p class="note">سەرەتا و کۆتایی کلیپ دیاری بکە. ئەم گۆڕانکارییە لە Timeline و پەخشکردن و پڕۆژەی پاشەکەوتکراودا جێبەجێ دەبێت.</p>
- <div class="field"><label>دەستپێک (چرکە)</label><input id="trimStart" type="number" min="0" step=".1" value="${start}"></div>
- <div class="field"><label>کۆتایی (چرکە)</label><input id="trimEnd" type="number" min="0" step=".1" value="${end}"></div>
- <p class="note">ماوەی کلیپ: <b id="trimDuration">${formatTime(end-start)}</b></p>
- <button class="btn primary" onclick="applyTrim()">جێبەجێکردنی Trim</button>
- <button class="btn" onclick="resetTrim()">گەڕاندنەوەی سنووری سەرەتایی</button>`);
+ stopPlayback();
+ const p=$('preview');
+ try{
+  if(p.readyState<1||!Number.isFinite(p.duration)||p.duration<=0){
+   toast('تکایە چاوەڕێ بکە تا ڤیدیۆکە بار دەبێت');
+   await waitForMetadata(p);
+  }
+  const full=p.duration;
+  if(!Number.isFinite(full)||full<=0){toast('ماوەی ڤیدیۆ نەخوێندرایەوە');return}
+  c.duration=full;
+  c.start=Math.max(0,Math.min(clipStart(c),full-.1));
+  c.end=Math.max(c.start+.1,Math.min(clipEnd(c)||full,full));
+  openSheet('TRIM - دەستکاریکردنی کات',`
+   <p class="note">سەرەتا و کۆتایی کلیپ دیاری بکە. دەتوانیت ژمارە بنووسیت یان بە پێی چرکەکان بیگۆڕیت. گۆڕانکارییەکان فایلە سەرەکییەکە ناگۆڕن.</p>
+   <div class="field">
+    <label>دەستپێک (چرکە)</label>
+    <input id="trimStart" type="number" min="0" max="${full}" step=".01" value="${c.start}" oninput="updateTrimDuration()">
+   </div>
+   <div class="field">
+    <label>کۆتایی (چرکە)</label>
+    <input id="trimEnd" type="number" min="0" max="${full}" step=".01" value="${c.end}" oninput="updateTrimDuration()">
+   </div>
+   <p class="note">ماوەی تەواوی سەرچاوە: <b>${full.toFixed(2)}</b> چرکە</p>
+   <p class="note">ماوەی کلیپی هەڵبژێردراو: <b id="trimDuration">${(c.end-c.start).toFixed(2)}</b> چرکە</p>
+   <p id="trimStatus" class="trim-status">سنوورەکان دیاری بکە.</p>
+   <button class="btn primary" style="width:100%" onclick="applyTrim()">جێبەجێکردنی Trim</button>
+   <button class="btn" style="width:100%;margin-top:8px" onclick="resetTrim()">گەڕاندنەوەی سنووری سەرەتایی</button>
+   <p class="note">تێبینی: کاتەکان بە چرکەیە. بۆ نموونە 5.5 واتە پێنج چرکە و نیو.</p>
+  `);
+ }catch(e){toast(e.message||'هەڵەیەک لە خوێندنەوەی ڤیدیۆدا ڕوویدا')}
+}
+
+function updateTrimDuration(){
+ const a=$('trimStart'),b=$('trimEnd'),d=$('trimDuration'),s=$('trimStatus');
+ if(!a||!b||!d||!s)return;
+ const start=Number(a.value),end=Number(b.value);
+ const full=$('preview').duration||0;
+ const valid=Number.isFinite(start)&&Number.isFinite(end)&&start>=0&&end<=full&&end>start&&(end-start)>=.1;
+ d.textContent=Number.isFinite(start)&&Number.isFinite(end)?Math.max(0,end-start).toFixed(2):'—';
+ s.classList.toggle('trim-invalid',!valid);
+ s.textContent=valid?'سنوورەکان دروستن؛ ئامادەی جێبەجێکردنە.':'کاتەکان نادروستن؛ دەستپێک و کۆتایی بپشکنە.';
 }
 
 function applyTrim(){
@@ -522,27 +571,32 @@ function applyTrim(){
  const p=$('preview');
  const a=Number($('trimStart').value),b=Number($('trimEnd').value);
  const full=p.duration||c.duration||0;
- if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||a>=b||b>full){
-  toast('کاتەکان دروست نین؛ کۆتایی نابێت لە ماوەی ڤیدیۆ زیاتر بێت');
-  return;
+ if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||a>=b||b>full||b-a<.1){
+  toast('کاتەکان دروست نین؛ تکایە سنوورەکان بپشکنە');return;
  }
- if(b-a<.1){toast('ماوەی کلیپ زۆر کەمە');return}
  stopPlayback();
- c.start=a;c.end=b;c.duration=full;
- p.currentTime=a;
- closeSheet();renderTimeline();
- toast('Trim بە سەرکەوتوویی جێبەجێ کرا');
+ c.start=Number(a.toFixed(3));
+ c.end=Number(b.toFixed(3));
+ c.duration=full;
+ try{p.currentTime=c.start}catch(e){}
+ closeSheet();
+ renderTimeline();
+ updatePreview();
+ toast('Trim جێبەجێ کرا؛ گۆڕانکارییەکە پاشەکەوت بکە');
 }
 
 function resetTrim(){
  const c=state.clips[state.selected];
  if(!c||c.type!=='video')return;
- const full=c.duration||$('preview').duration||0;
- c.start=0;c.end=full;
- $('trimStart').value=0;$('trimEnd').value=full;
- $('trimDuration').textContent=formatTime(full);
- $('preview').currentTime=0;
- renderTimeline();toast('سنووری کلیپ گەڕێندرایەوە');
+ const full=$('preview').duration||c.duration||0;
+ if(!full){toast('ماوەی ڤیدیۆ دیاری نییە');return}
+ c.start=0;c.end=full;c.duration=full;
+ $('trimStart').value='0';
+ $('trimEnd').value=full.toFixed(2);
+ updateTrimDuration();
+ try{$('preview').currentTime=0}catch(e){}
+ renderTimeline();
+ toast('سنووری کلیپ گەڕێندرایەوە');
 }
 
 function renderToolbar(){
@@ -566,7 +620,7 @@ function openTool(tab){
  <button onclick="rotateVideo()">⟳ سووڕاندن</button>
  <button onclick="resetEdits()">↺ ڕیسێت</button>
  <button onclick="removeSelected()">⌫ سڕینەوەی کلیپی هەڵبژێردراو</button>
- </div><p class="note">Split و Trim لەسەر کلیپی هەڵبژێردراو کار دەکەن. بۆ گۆڕینی ڕیزبەندی، دوگمەکانی پێشتر و پاشتر بەکاربهێنە.</p>`,
+ </div><p class="note">Split و Trim لەسەر کلیپی هەڵبژێردراو کار دەکەن.</p>`,
  audio:`<button class="btn primary" onclick="$('fileAudio').click()">＋ زیادکردنی دەنگ</button>
  <div class="field"><label>قەبارەی دەنگ: <b id="volumeVal">${Math.round(state.volume*100)}%</b></label><input type="range" min="0" max="1" step=".05" value="${state.volume}" oninput="setVolume(this.value)"></div>
  <button class="btn" onclick="toggleAudio()">▶ / Ⅱ پەخشکردنی دەنگ</button>
