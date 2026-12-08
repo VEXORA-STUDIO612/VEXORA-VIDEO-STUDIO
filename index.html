@@ -1,1 +1,112 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEXORA VIDEO STUDIO</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090912;color:white;
+ font-family:Arial,sans-serif;padding:20px;
+}
+header{text-align:center;padding:25px 0}
+.logo{font-size:34px;font-weight:900;color:#a78bfa;letter-spacing:5px}
+.subtitle{letter-spacing:4px;color:#aaa;font-size:12px}
+h1{font-size:25px}
+.card{
+ background:#171725;border:1px solid #303047;
+ border-radius:18px;padding:18px;margin:15px 0;
+}
+button,.upload{
+ background:#8055ed;color:white;border:0;
+ padding:13px 17px;border-radius:12px;
+ font-size:15px;font-weight:bold;cursor:pointer;
+}
+button:active{transform:scale(.97)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tool{background:#222238;padding:18px;border-radius:14px;text-align:center}
+.preview{
+ background:#000;border-radius:15px;min-height:210px;
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;
+}
+video{width:100%;max-height:350px}
+input{display:none}
+.timeline{
+ height:75px;background:#222238;border-radius:12px;
+ padding:15px;margin-top:12px;color:#aaa;
+}
+footer{text-align:center;color:#888;font-size:11px;margin-top:35px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">VEXORA</div>
+ <div class="subtitle">VIDEO STUDIO</div>
+ <h1>Create Without Limits.</h1>
+ <p style="color:#aaa">Your creative world starts here.</p>
+</header>
+
+<div class="card">
+ <h3>VIDEO PREVIEW</h3>
+ <div class="preview" id="preview">
+  <span style="color:#888">Your video preview</span>
+ </div>
+ <br>
+ <label class="upload" for="videoFile">＋ Import Video</label>
+ <input type="file" id="videoFile" accept="video/*">
+</div>
+
+<div class="card">
+ <h3>Editing Tools</h3>
+ <div class="tools">
+  <div class="tool">✂️<br>Trim</div>
+  <div class="tool">🎵<br>Audio</div>
+  <div class="tool">✨<br>Effects</div>
+  <div class="tool">🔤<br>Text</div>
+  <div class="tool">🎨<br>Filters</div>
+  <div class="tool">🎬<br>Transitions</div>
+ </div>
+</div>
+
+<div class="card">
+ <h3>Timeline</h3>
+ <div class="timeline" id="timeline">
+  Import a video to begin editing.
+ </div>
+</div>
+
+<div class="card">
+ <h3>My Projects</h3>
+ <p style="color:#aaa">Your projects will appear here.</p>
+</div>
+
+<footer>
+ CREATED BY H 4 M A<br><br>
+ © 2026 VEXORA
+</footer>
+
+<script>
+const fileInput=document.getElementById("videoFile");
+const preview=document.getElementById("preview");
+const timeline=document.getElementById("timeline");
+
+fileInput.addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+ const url=URL.createObjectURL(file);
+ preview.innerHTML="";
+ const video=document.createElement("video");
+ video.src=url;
+ video.controls=true;
+ video.playsInline=true;
+ preview.appendChild(video);
+ timeline.textContent="Video loaded: "+file.name;
+});
+</script>
+</body>
+</html>
+
