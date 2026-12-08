@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090910;color:white;font-family:Arial,sans-serif}
-button,label{cursor:pointer;color:white}
+button,label{cursor:pointer;color:white;font-family:inherit}
 header{padding:20px;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:25px;font-weight:900;color:#b69aff;letter-spacing:3px}
 .lang{background:#292338;border:1px solid #554477;padding:10px 16px;border-radius:12px}
@@ -18,22 +18,23 @@ h1{font-size:26px}
 .muted{color:#aaa;font-size:13px;line-height:1.8}
 .title{margin:28px 0 14px;font-size:18px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.create{background:linear-gradient(140deg,#302247,#191725);border:1px solid #44335e;border-radius:17px;padding:20px 13px;min-height:130px;text-align:right;display:block}
+.create{background:linear-gradient(140deg,#302247,#191725);border:1px solid #44335e;border-radius:17px;padding:20px 13px;min-height:130px;text-align:right;display:block;width:100%}
 .create b{display:block;font-size:16px}
 .create small{display:block;color:#aaa;margin-top:8px}
 .symbol{font-size:29px;display:block;margin-bottom:13px}
 .project{background:#191823;padding:17px;border-radius:15px;display:flex;gap:15px;align-items:center}
 .thumb{background:#302348;width:60px;height:55px;border-radius:10px;display:grid;place-items:center;font-size:25px}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#15141f;border-top:1px solid #302b3c;display:flex;justify-content:space-around;padding:13px 4px calc(13px + env(safe-area-inset-bottom));z-index:5}
-.bottom button{background:none;color:#aaa;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.bottom button{background:none;color:#aaa;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px;border:0}
 .bottom button span{font-size:21px}
 .bottom button.selected{color:#b69aff}
 #editor{padding:5px 12px 110px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;gap:7px}
 .top button,.smallbtn{background:#292638;border:0;padding:11px 14px;border-radius:10px}
 .purple{background:#8658ed!important}
 .preview{height:240px;background:#000;border-radius:14px;display:flex;justify-content:center;align-items:center;overflow:hidden;position:relative}
 .preview video,.preview img{width:100%;height:100%;object-fit:contain}
+.preview video{position:relative}
 .play{display:flex;justify-content:center;gap:20px;padding:14px}
 .play button{background:#292638;border:0;border-radius:50%;width:42px;height:42px}
 .ruler{display:flex;justify-content:space-between;color:#aaa;font-size:11px;padding:10px;border-bottom:1px solid #333}
@@ -49,7 +50,12 @@ h1{font-size:26px}
 .panel input[type=text]{width:100%;padding:12px;background:#292638;color:white;border:0;border-radius:9px}
 .panel input[type=range]{width:100%;accent-color:#a78bfa}
 .wide{width:100%;padding:14px;background:#8658ed;border:0;border-radius:12px;font-weight:bold}
-.fileinput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.fileinput{display:none}
+.fxgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}
+.fxbtn{background:#292338;border:1px solid #49365e;padding:13px 8px;border-radius:12px;font-size:13px}
+.fxbtn.active{background:#7548a8;border-color:#c19aff}
+.fxslider{width:100%;accent-color:#b69aff}
+.fxnote{color:#aaa;font-size:12px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -67,16 +73,16 @@ h1{font-size:26px}
 
  <h3 class="title" data-ku="دروستکردنی پرۆژەی نوێ" data-en="Create New">دروستکردنی پرۆژەی نوێ</h3>
  <div class="grid">
-  <label class="create" for="fileVideo">
+  <button class="create" type="button" onclick="pickVideo()">
    <span class="symbol">🎬</span>
    <b data-ku="ڤیدیۆی نوێ" data-en="New Video">ڤیدیۆی نوێ</b>
    <small data-ku="ڤیدیۆکەت دەستکاری بکە" data-en="Edit your videos">ڤیدیۆکەت دەستکاری بکە</small>
-  </label>
-  <label class="create" for="filePhoto">
+  </button>
+  <button class="create" type="button" onclick="pickPhoto()">
    <span class="symbol">🖼️</span>
    <b data-ku="وێنەی نوێ" data-en="New Photo">وێنەی نوێ</b>
    <small data-ku="پرۆژەی وێنە دروست بکە" data-en="Create photo projects">پرۆژەی وێنە دروست بکە</small>
-  </label>
+  </button>
  </div>
 
  <h3 class="title" data-ku="ئامرازە خێراکان" data-en="Quick Tools">ئامرازە خێراکان</h3>
@@ -152,7 +158,11 @@ h1{font-size:26px}
 
 <script>
 let currentVideo=null;
+let currentMedia=null;
+let currentURL=null;
 let language='ku';
+let activeEffect='none';
+let shakeAnimation=null;
 const $=id=>document.getElementById(id);
 
 function showScreen(id){
@@ -160,6 +170,10 @@ function showScreen(id){
  $(id).classList.add('active');
 }
 function openEditor(){showScreen('editor')}
+
+/* Direct iPhone media picker actions */
+function pickVideo(){$('fileVideo').click()}
+function pickPhoto(){$('filePhoto').click()}
 
 function changeLang(){
  language=language==='ku'?'en':'ku';
@@ -170,33 +184,49 @@ function changeLang(){
  });
 }
 
+function clearOldMedia(){
+ if(currentURL)URL.revokeObjectURL(currentURL);
+ currentURL=null;
+ currentVideo=null;
+ currentMedia=null;
+}
+
+function loadMedia(file,type){
+ if(!file)return;
+ clearOldMedia();
+ currentURL=URL.createObjectURL(file);
+ const preview=$('preview');
+ preview.innerHTML='';
+
+ if(type==='video'){
+  const video=document.createElement('video');
+  video.src=currentURL;
+  video.controls=true;
+  video.playsInline=true;
+  video.id='mainVideo';
+  preview.appendChild(video);
+  currentVideo=video;
+  currentMedia=video;
+ }else{
+  const img=document.createElement('img');
+  img.src=currentURL;
+  img.alt='VEXORA image preview';
+  preview.appendChild(img);
+  currentMedia=img;
+ }
+
+ $('videoTrack').textContent=file.name;
+ activeEffect='none';
+ openEditor();
+ applyEffect();
+}
+
 $('fileVideo').addEventListener('change',e=>{
- const file=e.target.files[0];
- if(!file)return;
- const url=URL.createObjectURL(file);
- const video=document.createElement('video');
- video.src=url;
- video.controls=true;
- video.playsInline=true;
- video.id='mainVideo';
- $('preview').innerHTML='';
- $('preview').appendChild(video);
- $('videoTrack').textContent=file.name;
- currentVideo=video;
- openEditor();
+ loadMedia(e.target.files[0],'video');
 });
-
 $('filePhoto').addEventListener('change',e=>{
- const file=e.target.files[0];
- if(!file)return;
- const img=document.createElement('img');
- img.src=URL.createObjectURL(file);
- $('preview').innerHTML='';
- $('preview').appendChild(img);
- $('videoTrack').textContent=file.name;
- openEditor();
+ loadMedia(e.target.files[0],'photo');
 });
-
 $('fileAudio').addEventListener('change',e=>{
  const file=e.target.files[0];
  if(!file)return;
@@ -213,6 +243,82 @@ function togglePlay(){
 }
 function stopVideo(){
  if(currentVideo){currentVideo.pause();currentVideo.currentTime=0}
+}
+
+/* Effects engine */
+const effects=[
+ ['glow','✨ Glow'],
+ ['shake','📳 Shake'],
+ ['blur','🌫️ Blur'],
+ ['rgb','🌈 RGB Split'],
+ ['glitch','⚡ Glitch'],
+ ['zoom','🔍 Zoom'],
+ ['flash','💥 Flash'],
+ ['motion','💨 Motion Blur']
+];
+
+function chooseEffect(name){
+ activeEffect=name;
+ document.querySelectorAll('.fxbtn').forEach(btn=>{
+  btn.classList.toggle('active',btn.dataset.effect===name);
+ });
+ applyEffect();
+}
+
+function applyEffect(){
+ if(!currentMedia)return;
+ const amount=Number($('effectStrength')?.value||50)/100;
+ const media=currentMedia;
+
+ if(shakeAnimation){
+  shakeAnimation.cancel();
+  shakeAnimation=null;
+ }
+ media.style.filter='none';
+ media.style.transform='none';
+ media.style.opacity='1';
+
+ switch(activeEffect){
+  case 'glow':
+   media.style.filter=`brightness(${1+amount*.6}) drop-shadow(0 0 ${amount*22}px #bd82ff)`;
+   break;
+  case 'blur':
+   media.style.filter=`blur(${amount*8}px)`;
+   break;
+  case 'rgb':
+   media.style.filter=`saturate(${1+amount*3}) contrast(${1+amount*.5}) hue-rotate(${amount*35}deg) drop-shadow(${amount*5}px 0 #ff1744) drop-shadow(-${amount*5}px 0 #00e5ff)`;
+   break;
+  case 'glitch':
+   media.style.filter=`contrast(${1+amount*2}) hue-rotate(${amount*100}deg) saturate(1.8)`;
+   break;
+  case 'zoom':
+   media.style.transform=`scale(${1+amount*.5})`;
+   break;
+  case 'flash':
+   media.style.filter=`brightness(${1+amount*2})`;
+   break;
+  case 'motion':
+   media.style.filter=`blur(${amount*4}px)`;
+   break;
+  case 'shake':
+   if(amount>0){
+    shakeAnimation=media.animate([
+     {transform:'translateX(0)'},
+     {transform:`translateX(${amount*10}px)`},
+     {transform:`translateX(-${amount*10}px)`},
+     {transform:'translateX(0)'}
+    ],{duration:180,iterations:Infinity});
+   }
+   break;
+ }
+}
+
+function resetEffects(){
+ activeEffect='none';
+ const slider=$('effectStrength');
+ if(slider)slider.value=0;
+ applyEffect();
+ document.querySelectorAll('.fxbtn').forEach(b=>b.classList.remove('active'));
 }
 
 function showTool(tool){
@@ -234,6 +340,7 @@ function showTool(tool){
  };
  p.innerHTML='<b>'+ (language==='ku'?ku[tool]:en[tool])+'</b><div id="toolContent" style="margin-top:14px"></div>';
  const c=$('toolContent');
+
  if(tool==='audio'){
   c.innerHTML='<label class="wide" style="display:block;text-align:center" for="fileAudio">＋ هەڵبژاردنی دەنگ</label>';
  }
@@ -241,31 +348,76 @@ function showTool(tool){
   c.innerHTML='<input type="text" id="textInput" placeholder="نووسینەکەت لێرە بنووسە"><br><br><button class="wide" onclick="addText()">زیادکردنی نووسین</button>';
  }
  if(tool==='trim'){
-  c.innerHTML='<p class="muted">ئامرازی بڕین لە وەشانی داهاتوودا تەواو دەکرێت.</p><label>دەستپێک</label><input type="range" min="0" max="100" value="0"><label>کۆتایی</label><input type="range" min="0" max="100" value="100">';
+  c.innerHTML='<p class="muted">ئامرازی بڕین هێشتا پێویستی بە سیستەمی دەستکاری تایم‌لاین هەیە.</p>';
  }
- if(tool==='effects')c.innerHTML='<p>Glow　 Blur　 Vintage</p><p class="muted">کاریگەرییەکان هێشتا پێویستیان بە جێبەجێکردنی زیاتر هەیە.</p>';
- if(tool==='filters')c.innerHTML='<p>Original　 Warm　 Cool　 B&W</p>';
- if(tool==='layers')c.innerHTML='<p>ڤیدیۆ　 /　 دەنگ　 /　 نووسین</p>';
- if(tool==='keyframes')c.innerHTML='<p>◆ شوێن　 ◆ قەبارە　 ◆ ڕووناکی</p>';
+ if(tool==='effects'){
+  c.innerHTML=`
+   <p class="fxnote">کاریگەرییەک هەڵبژێرە و هێزەکەی بگۆڕە.</p>
+   <div class="fxgrid">
+    ${effects.map(([id,name])=>`<button class="fxbtn" data-effect="${id}" onclick="chooseEffect('${id}')">${name}</button>`).join('')}
+   </div>
+   <label for="effectStrength">هێزی کاریگەری: <span id="effectNumber">50%</span></label>
+   <input class="fxslider" id="effectStrength" type="range" min="0" max="100" value="50">
+   <button class="wide" style="margin-top:14px" onclick="resetEffects()">↩️ پاککردنەوەی کاریگەری</button>
+   <p class="fxnote">تێبینی: ئەم کاریگەرییانە لە Preview جێبەجێ دەکرێن؛ هەناردەکردنی ڤیدیۆی کاریگەردار هێشتا جێبەجێ نەکراوە.</p>
+  `;
+  $('effectStrength').addEventListener('input',()=>{
+   $('effectNumber').textContent=$('effectStrength').value+'%';
+   applyEffect();
+  });
+  document.querySelectorAll('.fxbtn').forEach(btn=>{
+   btn.classList.toggle('active',btn.dataset.effect===activeEffect);
+  });
+  applyEffect();
+ }
+ if(tool==='filters'){
+  c.innerHTML=`
+   <div class="fxgrid">
+    <button class="fxbtn" onclick="setFilter('none')">Original</button>
+    <button class="fxbtn" onclick="setFilter('warm')">Warm</button>
+    <button class="fxbtn" onclick="setFilter('cool')">Cool</button>
+    <button class="fxbtn" onclick="setFilter('bw')">B&W</button>
+   </div>`;
+ }
+ if(tool==='layers'){
+  c.innerHTML='<p>ڤیدیۆ　/　دەنگ　/　نووسین</p>';
+ }
+ if(tool==='keyframes'){
+  c.innerHTML='<p>◆ شوێن　 ◆ قەبارە　 ◆ ڕووناکی</p><p class="fxnote">سیستەمی Keyframes لە قۆناغی داهاتوودا زیاد دەکرێت.</p>';
+ }
  if(tool==='speed'){
   c.innerHTML='<input type="range" min="25" max="200" value="100" oninput="setSpeed(this.value)"><p>خێرایی: <span id="speedValue">1x</span></p>';
  }
 }
+
+function setFilter(type){
+ if(!currentMedia)return;
+ const filters={
+  none:'none',
+  warm:'sepia(.35) saturate(1.3)',
+  cool:'hue-rotate(20deg) saturate(1.2)',
+  bw:'grayscale(1)'
+ };
+ currentMedia.style.filter=filters[type];
+ activeEffect='none';
+}
+
 function addText(){
  const value=$('textInput').value.trim();
  if(!value)return;
  $('textTrack').textContent='T '+value;
  const t=document.createElement('div');
  t.textContent=value;
- t.style.cssText='position:absolute;top:45%;left:0;right:0;text-align:center;color:white;font-size:24px;text-shadow:0 2px 5px black';
+ t.style.cssText='position:absolute;top:45%;left:0;right:0;text-align:center;color:white;font-size:24px;text-shadow:0 2px 5px black;pointer-events:none';
  $('preview').appendChild(t);
 }
+
 function setSpeed(v){
  if(currentVideo)currentVideo.playbackRate=v/100;
  $('speedValue').textContent=(v/100)+'x';
 }
 function exportNotice(){
- alert('هەناردەکردنی ڤیدیۆ هێشتا پێویستی بە سیستەمی رەندەرکردنی تایبەت هەیە.');
+ alert('هەناردەکردنی ڤیدیۆی کاریگەردار پێویستی بە سیستەمی رەندەرکردنی تایبەت هەیە. ئەم تایبەتمەندییە هێشتا ئامادە نییە.');
 }
 </script>
 </body>
