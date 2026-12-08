@@ -52,7 +52,7 @@ button.secondary,.back{background:#252536;padding:12px;border-radius:10px}
 .track-lane{height:57px;position:relative;flex:1;background:repeating-linear-gradient(90deg,#171724 0,#171724 79px,#29293a 80px)}
 .clip{position:absolute;top:8px;height:40px;border-radius:7px;background:#594087;border:1px solid #b78cff;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:3px;color:white;font-size:10px;white-space:nowrap;touch-action:none;user-select:none;min-width:18px}
 .clip.audio{background:#24574f;border-color:#54c6a8}
-.clip.image{background:#485078;border-color:#98a8ff}
+.clip.image,.clip.photo,.clip.overlay{background:#485078;border-color:#98a8ff}
 .clip.text{background:#71432e;border-color:#ffba81}
 .clip.selected{outline:2px solid #fff;outline-offset:1px}
 .playhead-line{position:absolute;top:0;bottom:0;width:2px;background:#ff5b81;z-index:20;pointer-events:none}
@@ -98,7 +98,7 @@ footer{text-align:center;color:#777;font-size:11px;padding:25px}
 
  <div class="preview-wrap">
   <div class="preview" id="preview">
-   <video id="video" playsinline></video>
+   <video id="video" playsinline preload="auto"></video>
    <img id="photo" alt="">
    <span id="emptyText">New Video یان New Photo هەڵبژێرە</span>
   </div>
@@ -166,6 +166,7 @@ footer{text-align:center;color:#777;font-size:11px;padding:25px}
 <script>
 const $=id=>document.getElementById(id);
 const video=$('video'),photo=$('photo');
+
 let clips=[];
 let tracks=[
  {id:1,name:'Video 1',type:'video'},
@@ -173,6 +174,7 @@ let tracks=[
  {id:3,name:'Text',type:'text'},
  {id:4,name:'Audio',type:'audio'}
 ];
+
 let nextClip=1,nextTrack=5;
 let selected=null;
 let zoom=80;
@@ -181,7 +183,8 @@ let duration=60;
 let playing=false;
 let timer=null;
 let activeURL='';
-let currentFilter='none';
+let pickerMode='add';
+let audioPlayers=new Map();
 
 function openEditor(){
  $('home').style.display='none';
@@ -194,13 +197,57 @@ function goHome(){
  $('editor').style.display='none';
  $('home').style.display='block';
 }
-$('newVideo').onclick=()=> $('fileVideo').click();
-$('newPhoto').onclick=()=> $('filePhoto').click();
+$('newVideo').onclick=()=>{
+ pickerMode='new';
+ $('fileVideo').click();
+};
+$('newPhoto').onclick=()=>{
+ pickerMode='new';
+ $('filePhoto').click();
+};
 $('openEditor').onclick=openEditor;
 $('backHome').onclick=goHome;
 
+function clearProject(){
+ stopPlayback();
+ clips.forEach(c=>{
+  if(c.url)URL.revokeObjectURL(c.url);
+ });
+ audioPlayers.forEach(a=>{
+  a.pause();
+  a.src='';
+ });
+ audioPlayers.clear();
+
+ clips=[];
+ selected=null;
+ playhead=0;
+ duration=60;
+ activeURL='';
+ video.pause();
+ video.removeAttribute('src');
+ video.load();
+ photo.removeAttribute('src');
+ video.style.display='none';
+ photo.style.display='none';
+ $('emptyText').style.display='block';
+ $('emptyText').textContent='New Video یان New Photo هەڵبژێرە';
+ tracks=[
+  {id:1,name:'Video 1',type:'video'},
+  {id:2,name:'Overlay',type:'overlay'},
+  {id:3,name:'Text',type:'text'},
+  {id:4,name:'Audio',type:'audio'}
+ ];
+ nextTrack=5;
+ nextClip=1;
+ renderTimeline();
+ showSelected();
+}
+
 function saveProject(name){
- localStorage.setItem('vexora-project',name);
+ try{
+  localStorage.setItem('vexora-project',name);
+ }catch(e){}
  $('projectList').textContent=name;
 }
 $('projectsBtn').onclick=()=>{
@@ -215,27 +262,39 @@ function getTrack(type){
  }
  return t;
 }
+
 function addClip(file,type){
  const url=URL.createObjectURL(file);
  const track=getTrack(type);
+ const sameTrack=clips.filter(c=>c.trackId===track.id);
+ const lastEnd=sameTrack.reduce((m,c)=>Math.max(m,c.start+c.duration),0);
+
  const clip={
-  id:nextClip++,name:file.name,url,type,
-  trackId:track.id,start:0,
+  id:nextClip++,
+  name:file.name,
+  url,
+  type,
+  trackId:track.id,
+  start:lastEnd,
   duration:type==='video'?60:5,
   sourceStart:0,
   file
  };
+
  if(type==='video'){
   const probe=document.createElement('video');
   probe.preload='metadata';
   probe.src=url;
   probe.onloadedmetadata=()=>{
+   if(!clips.includes(clip))return;
    clip.duration=Math.max(.1,probe.duration||60);
    duration=Math.max(duration,clip.start+clip.duration+10);
    updateSeek();
    renderTimeline();
+   showSelected();
   };
  }
+
  clips.push(clip);
  selected=clip.id;
  duration=Math.max(duration,clip.start+clip.duration+10);
@@ -245,22 +304,25 @@ function addClip(file,type){
  showPreview(clip);
  saveProject(file.name);
 }
-$('fileVideo').onchange=e=>{
- [...e.target.files].forEach(f=>addClip(f,'video'));
- openEditor();e.target.value='';
-};
-$('filePhoto').onchange=e=>{
- [...e.target.files].forEach(f=>addClip(f,'photo'));
- openEditor();e.target.value='';
-};
-$('fileOverlay').onchange=e=>{
- [...e.target.files].forEach(f=>addClip(f,'overlay'));
- openEditor();e.target.value='';
-};
-$('fileAudio').onchange=e=>{
- [...e.target.files].forEach(f=>addClip(f,'audio'));
- openEditor();e.target.value='';
-};
+
+function handleFiles(input,type){
+ input.onchange=e=>{
+  const files=[...e.target.files];
+  if(!files.length)return;
+
+  if(pickerMode==='new')clearProject();
+  pickerMode='add';
+
+  files.forEach(f=>addClip(f,type));
+  openEditor();
+
+  input.value='';
+ };
+}
+handleFiles($('fileVideo'),'video');
+handleFiles($('filePhoto'),'photo');
+handleFiles($('fileOverlay'),'overlay');
+handleFiles($('fileAudio'),'audio');
 
 function formatTime(t){
  t=Math.max(0,t||0);
@@ -271,12 +333,13 @@ function updateSeek(){
  $('seek').max=duration;
  $('seek').value=playhead;
  $('timeLabel').textContent=formatTime(playhead);
- const x=95+playhead*zoom;
- $('playhead').style.left=x+'px';
+ $('playhead').style.left=(95+playhead*zoom)+'px';
 }
+
 function renderTimeline(){
  const inner=$('timelineInner');
  inner.style.width=(95+duration*zoom+100)+'px';
+
  const ruler=$('ruler');
  ruler.innerHTML='';
  for(let t=0;t<=duration;t+=5){
@@ -285,24 +348,31 @@ function renderTimeline(){
   s.style.left=(t*zoom)+'px';
   ruler.appendChild(s);
  }
+
  const area=$('tracks');
  area.innerHTML='';
+
  tracks.forEach(track=>{
   const row=document.createElement('div');
   row.className='track-row';
+
   const name=document.createElement('div');
   name.className='track-name';
   name.textContent=track.name;
+
   const lane=document.createElement('div');
   lane.className='track-lane';
   lane.dataset.track=track.id;
+
   const rowClips=clips.filter(c=>c.trackId===track.id);
+
   if(!rowClips.length){
    const empty=document.createElement('span');
    empty.className='track-empty';
    empty.textContent='＋ Add '+track.name;
    lane.appendChild(empty);
   }
+
   rowClips.forEach(clip=>{
    const el=document.createElement('div');
    el.className='clip '+clip.type+(clip.id===selected?' selected':'');
@@ -311,23 +381,31 @@ function renderTimeline(){
    el.textContent=clip.name;
    el.dataset.clip=clip.id;
    lane.appendChild(el);
+
    attachDrag(el,clip);
+
    el.addEventListener('click',e=>{
     e.stopPropagation();
     selectClip(clip);
    });
   });
+
   row.append(name,lane);
   area.appendChild(row);
  });
  updateSeek();
 }
+
 function attachDrag(el,clip){
  let downX=0,original=0,moved=false;
+
  el.addEventListener('pointerdown',e=>{
-  downX=e.clientX;original=clip.start;moved=false;
+  downX=e.clientX;
+  original=clip.start;
+  moved=false;
   el.setPointerCapture(e.pointerId);
  });
+
  el.addEventListener('pointermove',e=>{
   if(!el.hasPointerCapture(e.pointerId))return;
   const delta=(e.clientX-downX)/zoom;
@@ -337,48 +415,80 @@ function attachDrag(el,clip){
    el.style.left=(clip.start*zoom)+'px';
   }
  });
+
  el.addEventListener('pointerup',e=>{
   if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId);
   if(moved){
    duration=Math.max(duration,clip.start+clip.duration+10);
-   renderTimeline();showSelected();
+   renderTimeline();
+   showSelected();
   }
  });
 }
+
 function selectClip(clip){
+ stopPlayback();
  selected=clip.id;
+ playhead=clip.start;
+ updateSeek();
  renderTimeline();
  showSelected();
  showPreview(clip);
 }
-function selectedClip(){return clips.find(c=>c.id===selected)}
+
+function selectedClip(){
+ return clips.find(c=>c.id===selected);
+}
+
 function showSelected(){
  const c=selectedClip();
  $('selectedInfo').textContent=c?
   c.name+' | '+c.type+' | Start: '+c.start.toFixed(2)+'s | Length: '+c.duration.toFixed(2)+'s':
   'هیچ کلیپێک هەڵنەبژێردراوە.';
 }
+
 function showPreview(clip){
  if(!clip)return;
  stopPlayback();
+
  if(clip.type==='video'){
-  if(activeURL!==clip.url){
-   video.src=clip.url;activeURL=clip.url;
-  }
-  video.style.display='block';
   photo.style.display='none';
+  video.style.display='block';
   $('emptyText').style.display='none';
-  video.currentTime=Math.min(clip.sourceStart,Math.max(0,video.duration||0));
+
+  if(activeURL!==clip.url){
+   activeURL=clip.url;
+   video.pause();
+   video.src=clip.url;
+   video.load();
+  }
+
+  const seekVideo=()=>{
+   if(Number.isFinite(video.duration)){
+    const t=Math.min(clip.sourceStart,Math.max(0,video.duration-.05));
+    try{video.currentTime=t}catch(e){}
+   }
+  };
+
+  if(video.readyState>=1)seekVideo();
+  else video.onloadedmetadata=seekVideo;
+
  }else if(clip.type==='photo'||clip.type==='overlay'){
+  video.pause();
+  video.style.display='none';
   photo.src=clip.url;
   photo.style.display='block';
-  video.style.display='none';
   $('emptyText').style.display='none';
- }else if(clip.type==='audio'){
+
+ }else{
+  video.pause();
+  video.style.display='none';
+  photo.style.display='none';
   $('emptyText').style.display='block';
   $('emptyText').textContent='♫ '+clip.name;
  }
 }
+
 $('addTrack').onclick=()=>{
  const n=tracks.filter(t=>t.type==='video').length+1;
  tracks.push({id:nextTrack++,name:'Video '+n,type:'video'});
@@ -386,56 +496,161 @@ $('addTrack').onclick=()=>{
 };
 $('zoomIn').onclick=()=>{zoom=Math.min(240,zoom+20);renderTimeline()};
 $('zoomOut').onclick=()=>{zoom=Math.max(25,zoom-20);renderTimeline()};
+
+function videoClipAt(time){
+ return clips.find(c=>c.type==='video'&&time>=c.start&&time<c.start+c.duration);
+}
+function audioClipsAt(time){
+ return clips.filter(c=>c.type==='audio'&&time>=c.start&&time<c.start+c.duration);
+}
+function syncVideo(time,shouldPlay){
+ const c=videoClipAt(time);
+
+ if(!c){
+  video.pause();
+  video.style.display='none';
+  return;
+ }
+
+ video.style.display='block';
+ photo.style.display='none';
+ $('emptyText').style.display='none';
+
+ if(activeURL!==c.url){
+  video.pause();
+  activeURL=c.url;
+  video.src=c.url;
+  video.load();
+ }
+
+ const local=c.sourceStart+(time-c.start);
+
+ const sync=()=>{
+  if(!Number.isFinite(video.duration))return;
+  const target=Math.max(0,Math.min(local,video.duration-.05));
+  if(Math.abs(video.currentTime-target)>.35){
+   try{video.currentTime=target}catch(e){}
+  }
+  if(shouldPlay&&video.paused){
+   video.play().catch(()=>{});
+  }
+ };
+
+ if(video.readyState>=1)sync();
+ else video.onloadedmetadata=sync;
+}
+
+function syncAudio(time,shouldPlay){
+ const active=audioClipsAt(time);
+ const activeIds=new Set(active.map(c=>c.id));
+
+ audioPlayers.forEach((audio,id)=>{
+  if(!activeIds.has(id))audio.pause();
+ });
+
+ active.forEach(c=>{
+  let audio=audioPlayers.get(c.id);
+
+  if(!audio){
+   audio=new Audio(c.url);
+   audio.preload='auto';
+   audioPlayers.set(c.id,audio);
+  }
+
+  const local=c.sourceStart+(time-c.start);
+
+  if(audio.readyState>=1&&Math.abs(audio.currentTime-local)>.4){
+   try{audio.currentTime=Math.max(0,local)}catch(e){}
+  }
+
+  if(shouldPlay&&audio.paused){
+   audio.play().catch(()=>{});
+  }
+ });
+}
+
 $('seek').oninput=e=>{
+ stopPlayback();
  playhead=Number(e.target.value);
  updateSeek();
- const c=selectedClip();
- if(c&&c.type==='video'&&video.src){
-  const local=playhead-c.start+c.sourceStart;
-  if(local>=0&&local<video.duration)video.currentTime=local;
+
+ const c=videoClipAt(playhead);
+ if(c){
+  selected=c.id;
+  syncVideo(playhead,false);
+  showSelected();
+  renderTimeline();
+ }else{
+  video.pause();
  }
+ syncAudio(playhead,false);
 };
 
 function trimClip(side){
  const c=selectedClip();
  if(!c){alert('کلیپێک هەڵبژێرە');return}
  const local=playhead-c.start;
+
+ if(local<=0||local>=c.duration){
+  alert('Playhead لە ناو کلیپەکەدا دابنێ');
+  return;
+ }
+
  if(side==='left'){
-  if(local<=0||local>=c.duration){alert('Playhead لە ناو کلیپەکەدا دابنێ');return}
   c.start=playhead;
   c.sourceStart+=local;
   c.duration-=local;
  }else{
-  if(local<=0||local>=c.duration){alert('Playhead لە ناو کلیپەکەدا دابنێ');return}
   c.duration=local;
  }
- renderTimeline();showSelected();
+
+ renderTimeline();
+ showSelected();
 }
 $('trimLeft').onclick=()=>trimClip('left');
 $('trimRight').onclick=()=>trimClip('right');
+
 $('splitClip').onclick=()=>{
  const c=selectedClip();
  if(!c){alert('کلیپێک هەڵبژێرە');return}
+
  const local=playhead-c.start;
  if(local<=.05||local>=c.duration-.05){
   alert('Playhead لە ناو کلیپەکەدا دابنێ');
   return;
  }
- const second={...c,id:nextClip++,start:playhead,
-  sourceStart:c.sourceStart+local,duration:c.duration-local};
+
+ const second={
+  ...c,
+  id:nextClip++,
+  start:playhead,
+  sourceStart:c.sourceStart+local,
+  duration:c.duration-local
+ };
+
  c.duration=local;
  clips.push(second);
  selected=second.id;
- renderTimeline();showSelected();
+ renderTimeline();
+ showSelected();
 };
+
 $('deleteClip').onclick=()=>{
  if(!selected)return;
  const c=selectedClip();
  if(c&&c.url)URL.revokeObjectURL(c.url);
+
+ if(c&&audioPlayers.has(c.id)){
+  audioPlayers.get(c.id).pause();
+  audioPlayers.delete(c.id);
+ }
+
  clips=clips.filter(x=>x.id!==selected);
  selected=null;
- renderTimeline();showSelected();
- video.pause();video.style.display='none';
+ renderTimeline();
+ showSelected();
+ video.pause();
+ video.style.display='none';
  photo.style.display='none';
  $('emptyText').style.display='block';
  $('emptyText').textContent='VEXORA Preview';
@@ -445,95 +660,163 @@ function stopPlayback(){
  playing=false;
  if(timer){clearInterval(timer);timer=null}
  video.pause();
+ audioPlayers.forEach(a=>a.pause());
 }
+
 function startPlayback(){
  if(playing)return;
+ if(!clips.length){alert('سەرەتا ڤیدیۆ یان وێنە زیاد بکە');return}
+
  playing=true;
- const start=Date.now(),initial=playhead;
+ const start=Date.now();
+ const initial=playhead;
+
+ syncVideo(playhead,true);
+ syncAudio(playhead,true);
+
  timer=setInterval(()=>{
-  playhead=initial+(Date.now()-start)/1000;
-  if(playhead>=duration){playhead=0;stopPlayback()}
-  const c=clips.find(x=>x.type==='video'&&playhead>=x.start&&playhead<x.start+x.duration);
-  if(c){
-   if(activeURL!==c.url){video.src=c.url;activeURL=c.url}
-   video.style.display='block';photo.style.display='none';
-   const t=c.sourceStart+(playhead-c.start);
-   if(Number.isFinite(video.duration)&&Math.abs(video.currentTime-t)>.5)
-    video.currentTime=Math.min(t,video.duration);
-   if(video.paused)video.play().catch(()=>{});
+  if(!playing)return;
+
+  const c=videoClipAt(playhead);
+  if(c&&activeURL===c.url&&video.readyState>=2){
+   playhead=c.start+(video.currentTime-c.sourceStart);
   }else{
-   video.pause();
+   playhead=initial+(Date.now()-start)/1000;
   }
+
+  if(playhead>=duration){
+   playhead=0;
+   stopPlayback();
+   updateSeek();
+   return;
+  }
+
+  syncVideo(playhead,true);
+  syncAudio(playhead,true);
   updateSeek();
  },100);
 }
+
 $('playBtn').onclick=startPlayback;
 $('pauseBtn').onclick=stopPlayback;
 $('restartBtn').onclick=()=>{
- stopPlayback();playhead=0;updateSeek();
- const c=selectedClip();if(c)showPreview(c);
+ stopPlayback();
+ playhead=0;
+ updateSeek();
+ const c=videoClipAt(0);
+ if(c)showPreview(c);
 };
 
 function showTool(name){
- document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===name));
+ document.querySelectorAll('.tool').forEach(b=>
+  b.classList.toggle('active',b.dataset.tool===name)
+ );
+
  const p=$('toolPanel');
  const html={
- video:`<h3>🎬 Video</h3><button id="pickVideo">＋ Add Video</button><p class="hint">چەندین ڤیدیۆ زیاد بکە بۆ چینە جیاوازەکان.</p>`,
+ video:`<h3>🎬 Video</h3><button id="pickVideo">＋ Add Video</button><p class="hint">ڤیدیۆی زیاتر بۆ هەمان پڕۆژە زیاد بکە.</p>`,
  photo:`<h3>🖼️ Photo</h3><button id="pickPhoto">＋ Add Photo</button>`,
  overlay:`<h3>▧ Overlay</h3><button id="pickOverlay">＋ Add Overlay</button>`,
- audio:`<h3>♫ Audio</h3><button id="pickAudio">＋ Add Audio</button><p class="hint">فایلە دەنگییەکان لە Audio Track زیاد دەکرێن.</p>`,
- text:`<h3>🔤 Text</h3><input id="textValue" placeholder="نووسینەکەت بنووسە"><button id="addText">Add Text Layer</button><p class="hint">چینی دەق بۆ Timeline زیاد دەکرێت.</p>`,
+ audio:`<h3>♫ Audio</h3><button id="pickAudio">＋ Add Audio</button>`,
+ text:`<h3>🔤 Text</h3><input id="textValue" placeholder="نووسینەکەت بنووسە"><button id="addText">Add Text Layer</button>`,
  effects:`<h3>✨ Effects</h3><select id="effect"><option value="none">Original</option><option value="blur(2px)">Blur</option><option value="sepia(.7)">Vintage</option><option value="grayscale(1)">B&W</option><option value="contrast(1.4)">Contrast</option></select><button id="applyEffect">Apply</button>`,
  filters:`<h3>🎨 Filters</h3><select id="filter"><option value="none">Original</option><option value="saturate(1.7)">Vivid</option><option value="sepia(1)">Sepia</option><option value="grayscale(1)">B&W</option><option value="hue-rotate(190deg)">Cool</option></select><button id="applyFilter">Apply Filter</button>`,
  adjust:`<h3>☀️ Adjust</h3><label>Brightness</label><input id="bright" type="range" min="50" max="200" value="100"><label>Contrast</label><input id="contrast" type="range" min="50" max="200" value="100"><label>Saturation</label><input id="saturate" type="range" min="0" max="200" value="100"><button id="applyAdjust">Apply Adjust</button>`,
  speed:`<h3>⏩ Speed</h3><input id="speed" type="range" min=".25" max="3" step=".25" value="1"><span id="speedText">1x</span><button id="applySpeed">Apply Speed</button>`,
  ratio:`<h3>▣ Aspect Ratio</h3><select id="ratio"><option value="16/9">16:9</option><option value="9/16">9:16</option><option value="1/1">1:1</option><option value="4/5">4:5</option></select><button id="applyRatio">Apply Ratio</button>`,
- export:`<h3>⬇️ Export</h3><p class="hint">Export ـی ڤیدیۆی کۆتایی هێشتا لە قۆناغی پەرەپێداندایە. ئەم Timeline ـە ڕێکخستنی کلیپەکانت دەپارێزێت تا قۆناغی Export تەواو بکرێت.</p>`
+ export:`<h3>⬇️ Export</h3><p class="hint">Export ـی ڤیدیۆی کۆتایی هێشتا پێویستی بە سیستەمی Render هەیە.</p>`
  };
+
  p.innerHTML=html[name]||html.video;
 }
+
 $('toolsGrid').onclick=e=>{
  const b=e.target.closest('[data-tool]');
  if(b)showTool(b.dataset.tool);
 };
+
 $('toolPanel').onclick=e=>{
  const id=e.target.id;
  const c=selectedClip();
- if(id==='pickVideo')$('fileVideo').click();
- if(id==='pickPhoto')$('filePhoto').click();
- if(id==='pickOverlay')$('fileOverlay').click();
- if(id==='pickAudio')$('fileAudio').click();
+
+ if(id==='pickVideo'){
+  pickerMode='add';
+  $('fileVideo').click();
+ }
+ if(id==='pickPhoto'){
+  pickerMode='add';
+  $('filePhoto').click();
+ }
+ if(id==='pickOverlay'){
+  pickerMode='add';
+  $('fileOverlay').click();
+ }
+ if(id==='pickAudio'){
+  pickerMode='add';
+  $('fileAudio').click();
+ }
+
  if(id==='addText'){
   const value=$('textValue').value.trim();
   if(!value)return;
+
   const track=getTrack('text');
-  const fake={id:nextClip++,name:value,url:'',type:'text',trackId:track.id,start:playhead,duration:5,sourceStart:0};
-  clips.push(fake);selected=fake.id;renderTimeline();showSelected();
+  const fake={
+   id:nextClip++,
+   name:value,
+   url:'',
+   type:'text',
+   trackId:track.id,
+   start:playhead,
+   duration:5,
+   sourceStart:0
+  };
+
+  clips.push(fake);
+  selected=fake.id;
+  renderTimeline();
+  showSelected();
  }
+
  if(id==='applyEffect'||id==='applyFilter'){
-  currentFilter=id==='applyEffect'?$('effect').value:$('filter').value;
-  video.style.filter=currentFilter;photo.style.filter=currentFilter;
+  const value=id==='applyEffect'?
+   $('effect').value:$('filter').value;
+  video.style.filter=value;
+  photo.style.filter=value;
  }
+
  if(id==='applyAdjust'){
-  const b=$('bright').value/100,cx=$('contrast').value/100,s=$('saturate').value/100;
+  const b=$('bright').value/100;
+  const cx=$('contrast').value/100;
+  const s=$('saturate').value/100;
   const f=`brightness(${b}) contrast(${cx}) saturate(${s})`;
-  video.style.filter=f;photo.style.filter=f;
+  video.style.filter=f;
+  photo.style.filter=f;
  }
+
  if(id==='applySpeed'&&c&&c.type==='video'){
   video.playbackRate=Number($('speed').value);
   $('speedText').textContent=$('speed').value+'x';
  }
- if(id==='applyRatio')$('preview').style.aspectRatio=$('ratio').value;
+
+ if(id==='applyRatio'){
+  $('preview').style.aspectRatio=$('ratio').value;
+ }
 };
+
 $('toolPanel').oninput=e=>{
- if(e.target.id==='speed')$('speedText').textContent=e.target.value+'x';
+ if(e.target.id==='speed'){
+  $('speedText').textContent=e.target.value+'x';
+ }
 };
+
 $('langBtn').onclick=()=>{
  const ku=document.documentElement.lang==='ku';
  document.documentElement.lang=ku?'en':'ku';
  document.documentElement.dir=ku?'ltr':'rtl';
  $('langBtn').textContent=ku?'KU':'EN';
 };
+
 renderTimeline();
 showTool('video');
 </script>
