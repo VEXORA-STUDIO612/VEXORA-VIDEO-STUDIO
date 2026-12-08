@@ -1,0 +1,8 @@
+{
+  "appId": "com.vexora.videostudio",
+  "appName": "VEXORA",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "automatic"
+  }
+}
