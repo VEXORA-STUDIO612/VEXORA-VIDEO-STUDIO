@@ -7,106 +7,322 @@
 <title>VEXORA VIDEO STUDIO</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#090912;color:white;
- font-family:Arial,sans-serif;padding:20px;
-}
-header{text-align:center;padding:25px 0}
-.logo{font-size:34px;font-weight:900;color:#a78bfa;letter-spacing:5px}
-.subtitle{letter-spacing:4px;color:#aaa;font-size:12px}
-h1{font-size:25px}
-.card{
- background:#171725;border:1px solid #303047;
- border-radius:18px;padding:18px;margin:15px 0;
-}
-button,.upload{
- background:#8055ed;color:white;border:0;
- padding:13px 17px;border-radius:12px;
- font-size:15px;font-weight:bold;cursor:pointer;
-}
-button:active{transform:scale(.97)}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tool{background:#222238;padding:18px;border-radius:14px;text-align:center}
-.preview{
- background:#000;border-radius:15px;min-height:210px;
- display:flex;align-items:center;justify-content:center;
- overflow:hidden;
-}
-video{width:100%;max-height:350px}
-input{display:none}
-.timeline{
- height:75px;background:#222238;border-radius:12px;
- padding:15px;margin-top:12px;color:#aaa;
-}
-footer{text-align:center;color:#888;font-size:11px;margin-top:35px}
+body{margin:0;background:#090910;color:#fff;font-family:Arial,sans-serif}
+button{border:0;color:white;cursor:pointer;font-size:14px}
+#splash{position:fixed;inset:0;background:#090910;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;animation:fade 1.8s forwards}
+.brand{font-size:43px;font-weight:900;letter-spacing:8px;color:#a78bfa}
+.tag{font-size:10px;letter-spacing:5px;color:#aaa;margin-top:10px}
+@keyframes fade{0%,65%{opacity:1}100%{opacity:0;visibility:hidden}}
+header{padding:23px 20px 12px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;letter-spacing:3px;color:#b69aff}
+.avatar{background:#27213d;padding:10px 13px;border-radius:50%}
+.screen{display:none;padding:12px 18px 100px}
+.screen.active{display:block}
+h1{font-size:25px;margin:12px 0 7px}
+.muted{color:#9693a6;font-size:13px}
+.section-title{font-size:16px;margin:27px 0 13px}
+.create-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.create-card{background:linear-gradient(145deg,#29203f,#171522);border:1px solid #39304e;border-radius:17px;padding:20px 13px;min-height:125px;text-align:left}
+.create-card .symbol{font-size:29px;display:block;margin-bottom:12px}
+.create-card strong{font-size:15px}
+.create-card small{display:block;color:#aaa;margin-top:6px}
+.project-card{background:#171722;padding:15px;border-radius:15px;display:flex;align-items:center;gap:13px}
+.project-thumb{width:65px;height:55px;border-radius:10px;background:#302448;display:grid;place-items:center;font-size:24px}
+.wide-btn{width:100%;padding:15px;border-radius:13px;background:#8658ed;font-weight:bold}
+.secondary{background:#242333;padding:12px;border-radius:11px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#13131d;border-top:1px solid #292735;display:flex;justify-content:space-around;padding:13px 5px calc(13px + env(safe-area-inset-bottom));z-index:5}
+.nav-btn{background:none;color:#999;font-size:11px;display:flex;flex-direction:column;gap:5px;align-items:center}
+.nav-btn span{font-size:20px}
+.nav-btn.selected{color:#b69aff}
+#editor{padding:0 12px 100px}
+.editor-top{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.editor-top button{background:#252333;padding:10px 13px;border-radius:10px}
+.export{background:#8658ed!important}
+.preview{background:#000;border-radius:13px;height:250px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.preview video,.preview img{width:100%;height:100%;object-fit:contain}
+.preview-label{color:#777;font-size:13px}
+.playbar{display:flex;justify-content:center;align-items:center;gap:25px;padding:14px}
+.playbar button{background:#242333;border-radius:50%;width:39px;height:39px}
+.timeline-head{display:flex;justify-content:space-between;color:#aaa;font-size:12px;padding:10px 2px}
+.ruler{display:flex;justify-content:space-between;color:#858195;font-size:10px;padding:8px 3px;border-bottom:1px solid #343140}
+.track{display:flex;align-items:center;gap:8px;margin:9px 0}
+.track-name{font-size:10px;color:#aaa;width:42px}
+.track-content{height:43px;border-radius:7px;background:#242038;flex:1;display:flex;align-items:center;padding:5px;color:#cbbaff;font-size:11px;overflow:hidden}
+.track-content.video-track{background:#45306c}
+.track-content.audio-track{background:#174a48}
+.tools{display:flex;gap:10px;overflow-x:auto;padding:14px 2px;scrollbar-width:none}
+.tools button{min-width:66px;background:#1d1b2a;border-radius:12px;padding:12px 7px;font-size:11px}
+.tools button span{display:block;font-size:21px;margin-bottom:7px}
+.tool-panel{background:#171722;border-radius:14px;padding:14px;margin-top:8px}
+.tool-panel input[type=range]{width:100%;accent-color:#a78bfa}
+.hidden{display:none!important}
+#fileVideo,#filePhoto,#fileAudio{display:none}
 </style>
 </head>
 <body>
 
+<div id="splash">
+ <div class="brand">VEXORA</div>
+ <div class="tag">VIDEO STUDIO</div>
+ <p class="muted">CREATE WITHOUT LIMITS</p>
+</div>
+
 <header>
  <div class="logo">VEXORA</div>
- <div class="subtitle">VIDEO STUDIO</div>
- <h1>Create Without Limits.</h1>
- <p style="color:#aaa">Your creative world starts here.</p>
+ <div class="avatar">H</div>
 </header>
 
-<div class="card">
- <h3>VIDEO PREVIEW</h3>
- <div class="preview" id="preview">
-  <span style="color:#888">Your video preview</span>
+<main>
+<section id="home" class="screen active">
+ <p class="muted">WELCOME TO YOUR CREATIVE WORLD</p>
+ <h1>Create Something<br>Extraordinary.</h1>
+ <p class="muted">What would you like to create today?</p>
+
+ <div class="section-title">Create New</div>
+ <div class="create-grid">
+  <button class="create-card" onclick="chooseVideo()">
+   <span class="symbol">🎬</span>
+   <strong>New Video</strong>
+   <small>Edit your videos</small>
+  </button>
+  <button class="create-card" onclick="choosePhoto()">
+   <span class="symbol">🖼️</span>
+   <strong>New Photo</strong>
+   <small>Create photo projects</small>
+  </button>
+ </div>
+
+ <div class="section-title">Quick Tools</div>
+ <div class="create-grid">
+  <button class="create-card" onclick="openEditor()">
+   <span class="symbol">✨</span>
+   <strong>Open Editor</strong>
+   <small>Enter editing studio</small>
+  </button>
+  <button class="create-card" onclick="showProjects()">
+   <span class="symbol">📁</span>
+   <strong>My Projects</strong>
+   <small>Your creative work</small>
+  </button>
+ </div>
+
+ <div class="section-title">Recent Projects</div>
+ <div class="project-card">
+  <div class="project-thumb">🎞️</div>
+  <div><strong>My First Project</strong><p class="muted">Start creating with VEXORA</p></div>
+ </div>
+</section>
+
+<section id="projects" class="screen">
+ <h1>My Projects</h1>
+ <p class="muted">Your creative workspace</p>
+ <div class="project-card">
+  <div class="project-thumb">🎬</div>
+  <div><strong>New Project</strong><p class="muted">Open the editor to begin</p></div>
  </div>
  <br>
- <label class="upload" for="videoFile">＋ Import Video</label>
- <input type="file" id="videoFile" accept="video/*">
-</div>
+ <button class="wide-btn" onclick="openEditor()">＋ Create Project</button>
+</section>
 
-<div class="card">
- <h3>Editing Tools</h3>
+<section id="editor" class="screen">
+ <div class="editor-top">
+  <button onclick="goHome()">‹ Home</button>
+  <strong>VEXORA EDITOR</strong>
+  <button class="export" onclick="exportNotice()">Export</button>
+ </div>
+
+ <div class="preview" id="preview">
+  <span class="preview-label">Your preview appears here</span>
+ </div>
+
+ <div class="playbar">
+  <button onclick="document.getElementById('fileVideo').click()">＋</button>
+  <button onclick="togglePlay()">▶</button>
+  <button onclick="stopVideo()">■</button>
+ </div>
+
+ <div class="timeline-head">
+  <strong>Timeline</strong><span id="timeLabel">00:00 / 00:00</span>
+ </div>
+ <div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div>
+ <div class="track">
+  <span class="track-name">VIDEO</span>
+  <div class="track-content video-track" id="videoTrack">＋ Import video</div>
+ </div>
+ <div class="track">
+  <span class="track-name">AUDIO</span>
+  <div class="track-content audio-track" id="audioTrack">＋ Add audio</div>
+ </div>
+ <div class="track">
+  <span class="track-name">TEXT</span>
+  <div class="track-content" id="textTrack">＋ Add text</div>
+ </div>
+
  <div class="tools">
-  <div class="tool">✂️<br>Trim</div>
-  <div class="tool">🎵<br>Audio</div>
-  <div class="tool">✨<br>Effects</div>
-  <div class="tool">🔤<br>Text</div>
-  <div class="tool">🎨<br>Filters</div>
-  <div class="tool">🎬<br>Transitions</div>
+  <button onclick="showTool('trim')"><span>✂️</span>Trim</button>
+  <button onclick="showTool('audio')"><span>🎵</span>Audio</button>
+  <button onclick="showTool('text')"><span>🔤</span>Text</button>
+  <button onclick="showTool('effects')"><span>✨</span>Effects</button>
+  <button onclick="showTool('filters')"><span>🎨</span>Filters</button>
+  <button onclick="showTool('layers')"><span>▱</span>Layers</button>
+  <button onclick="showTool('keyframes')"><span>◆</span>Keyframes</button>
+  <button onclick="showTool('speed')"><span>⏩</span>Speed</button>
  </div>
-</div>
 
-<div class="card">
- <h3>Timeline</h3>
- <div class="timeline" id="timeline">
-  Import a video to begin editing.
+ <div class="tool-panel hidden" id="toolPanel">
+  <div id="toolTitle"><strong>Editing Tool</strong></div>
+  <div id="toolContent"></div>
  </div>
-</div>
+</section>
+</main>
 
-<div class="card">
- <h3>My Projects</h3>
- <p style="color:#aaa">Your projects will appear here.</p>
-</div>
+<nav class="bottom-nav">
+ <button class="nav-btn selected" onclick="goHome()"><span>⌂</span>Home</button>
+ <button class="nav-btn" onclick="openEditor()"><span>✂</span>Editor</button>
+ <button class="nav-btn" onclick="showProjects()"><span>▣</span>Projects</button>
+ <button class="nav-btn" onclick="alert('Settings coming soon')"><span>⚙</span>Settings</button>
+</nav>
 
-<footer>
- CREATED BY H 4 M A<br><br>
- © 2026 VEXORA
-</footer>
+<input id="fileVideo" type="file" accept="video/*">
+<input id="filePhoto" type="file" accept="image/*">
+<input id="fileAudio" type="file" accept="audio/*">
 
 <script>
-const fileInput=document.getElementById("videoFile");
-const preview=document.getElementById("preview");
-const timeline=document.getElementById("timeline");
+const $=id=>document.getElementById(id);
+let currentVideo=null;
 
-fileInput.addEventListener("change",function(){
- const file=this.files[0];
+function showScreen(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ $(id).classList.add('active');
+}
+function goHome(){showScreen('home')}
+function openEditor(){showScreen('editor')}
+function showProjects(){showScreen('projects')}
+
+function chooseVideo(){
+ $('fileVideo').click();
+}
+function choosePhoto(){
+ $('filePhoto').click();
+}
+
+$('fileVideo').addEventListener('change',e=>{
+ const file=e.target.files[0];
  if(!file)return;
  const url=URL.createObjectURL(file);
- preview.innerHTML="";
- const video=document.createElement("video");
+ const video=document.createElement('video');
  video.src=url;
  video.controls=true;
  video.playsInline=true;
- preview.appendChild(video);
- timeline.textContent="Video loaded: "+file.name;
+ video.id='mainVideo';
+ $('preview').innerHTML='';
+ $('preview').appendChild(video);
+ $('videoTrack').textContent=file.name;
+ currentVideo=video;
+ openEditor();
+ updateDuration();
 });
+
+$('filePhoto').addEventListener('change',e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ const img=document.createElement('img');
+ img.src=URL.createObjectURL(file);
+ $('preview').innerHTML='';
+ $('preview').appendChild(img);
+ $('videoTrack').textContent='Photo: '+file.name;
+ openEditor();
+});
+
+$('fileAudio').addEventListener('change',e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ $('audioTrack').textContent='♪ '+file.name;
+ const audio=document.createElement('audio');
+ audio.src=URL.createObjectURL(file);
+ audio.controls=true;
+ $('toolContent').appendChild(audio);
+});
+
+function togglePlay(){
+ if(!currentVideo)return alert('Import a video first');
+ if(currentVideo.paused)currentVideo.play();
+ else currentVideo.pause();
+}
+function stopVideo(){
+ if(!currentVideo)return;
+ currentVideo.pause();
+ currentVideo.currentTime=0;
+}
+function updateDuration(){
+ if(!currentVideo)return;
+ currentVideo.addEventListener('loadedmetadata',()=>{
+  const d=currentVideo.duration||0;
+  $('timeLabel').textContent='00:00 / '+formatTime(d);
+ });
+}
+function formatTime(t){
+ return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+}
+
+function showTool(tool){
+ const panel=$('toolPanel');
+ const title=$('toolTitle');
+ const content=$('toolContent');
+ panel.classList.remove('hidden');
+ content.innerHTML='';
+ const names={
+ trim:'✂️ Trim Video',
+ audio:'🎵 Audio',
+ text:'🔤 Text',
+ effects:'✨ Effects',
+ filters:'🎨 Filters',
+ layers:'▱ Layers',
+ keyframes:'◆ Keyframes',
+ speed:'⏩ Speed'
+ };
+ title.innerHTML='<strong>'+names[tool]+'</strong>';
+ if(tool==='trim'){
+  content.innerHTML='<p class="muted">Choose the start and end of your clip.</p><label>Start</label><input id="trimStart" type="range" min="0" max="100" value="0"><label>End</label><input id="trimEnd" type="range" min="0" max="100" value="100"><p class="muted">Trim controls are a preview feature in this version.</p>';
+ }
+ if(tool==='audio'){
+  content.innerHTML='<button class="wide-btn" onclick="$(\\'fileAudio\\').click()">＋ Import Audio</button>';
+ }
+ if(tool==='text'){
+  content.innerHTML='<input id="textInput" placeholder="Write your text..." style="display:block;width:100%;padding:13px;background:#292638;color:white;border:0;border-radius:9px"><br><button class="wide-btn" onclick="addText()">Add Text Layer</button>';
+ }
+ if(tool==='effects'){
+  content.innerHTML='<p class="muted">Choose an effect style</p><button class="secondary">Glow</button> <button class="secondary">Blur</button> <button class="secondary">Vintage</button><p class="muted">Effect rendering will be added in a later update.</p>';
+ }
+ if(tool==='filters'){
+  content.innerHTML='<button class="secondary">Original</button> <button class="secondary">Warm</button> <button class="secondary">Cool</button> <button class="secondary">B&W</button>';
+ }
+ if(tool==='layers'){
+  content.innerHTML='<p>VIDEO — Main layer</p><p>AUDIO — Sound layer</p><p>TEXT — Text layer</p>';
+ }
+ if(tool==='keyframes'){
+  content.innerHTML='<p class="muted">Keyframe animation controls will be added in a later update.</p><strong>◆ Position　◆ Scale　◆ Opacity</strong>';
+ }
+ if(tool==='speed'){
+  content.innerHTML='<label>Playback speed</label><input type="range" min="25" max="200" value="100" oninput="setSpeed(this.value)"><p class="muted">Adjust preview speed</p>';
+ }
+}
+function addText(){
+ const value=$('textInput').value.trim();
+ if(!value)return;
+ $('textTrack').textContent='T '+value;
+ const label=document.createElement('div');
+ label.textContent=value;
+ label.style.cssText='position:absolute;top:45%;left:0;right:0;text-align:center;color:white;font-size:25px;text-shadow:0 2px 5px black';
+ $('preview').style.position='relative';
+ $('preview').appendChild(label);
+}
+function setSpeed(value){
+ if(currentVideo)currentVideo.playbackRate=value/100;
+}
+function exportNotice(){
+ alert('Export rendering is not connected yet. This is the VEXORA interface prototype.');
+}
 </script>
 </body>
 </html>
-
