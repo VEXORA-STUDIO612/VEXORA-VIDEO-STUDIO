@@ -371,6 +371,11 @@ overflow:hidden}
 position:relative;
 width:100%;
 height:100%;
+max-width:100%;
+max-height:100%;
+flex:0 1 auto;
+margin:auto;
+background:#000;
 display:flex;
 align-items:center;
 justify-content:center;
@@ -1245,7 +1250,11 @@ background:'#000000',
 ratio:'original',
 stickers:[],
 projectId:null,
-projectName:'My Project'}
+projectName:'My Project',
+resolution:1080,
+frameRate:60,
+canvasWidth:1920,
+canvasHeight:1080}
 ;
 let db=null,
 mediaURL=null,
@@ -1366,7 +1375,7 @@ $('editor').classList.remove('hidden');
 $('saveHeaderBtn').classList.remove('hidden');
 renderToolbar();
 renderTimeline();
-updatePreview()}
+updatePreview(); requestAnimationFrame(layoutCanvas)}
 function goHome(){
 stopPlayback();
 $('editor').classList.add('hidden');
@@ -1396,7 +1405,8 @@ function updateProjectDimensions(){
  const [a,b]=ratio.split(':').map(Number); let w,h;
  if(a>=b){h=short;w=Math.round(short*a/b)}else{w=short;h=Math.round(short*b/a)}
  $('projectCompositionSize').textContent=w+' × '+h;
- projectSetup.resolution=short;
+ projectSetup.resolution=short; projectSetup.width=w; projectSetup.height=h;
+ return {width:w,height:h};
 }
 function chooseProjectBackground(color,button){
  projectSetup.background=color;
@@ -1408,7 +1418,7 @@ function createProjectFromSettings(){
  if(!name){toast('تکایە ناوی پرۆژەکە بنووسە');$('newProjectName').focus();return}
  projectSetup.name=name; projectSetup.ratio=projectSetup.ratio||'16:9'; projectSetup.resolution=Number($('newProjectResolution').value)||1080; projectSetup.fps=Number($('newProjectFPS').value)||60;
  closeCreateProject(); resetState();
- state.projectName=projectSetup.name; state.ratio=projectSetup.ratio; state.resolution=projectSetup.resolution; state.frameRate=projectSetup.fps; state.background=projectSetup.background;
+ state.projectName=projectSetup.name; state.ratio=projectSetup.ratio; state.resolution=projectSetup.resolution; state.frameRate=projectSetup.fps; state.background=projectSetup.background; state.canvasWidth=projectSetup.width; state.canvasHeight=projectSetup.height;
  showEditor(); updatePreview(); toast('پڕۆژەی نوێ بە ڕێکخستنەکانت دروست کرا');
 }
 function resetState(){
@@ -1438,7 +1448,7 @@ background:'#000000',
 ratio:'original',
 stickers:[],
 projectId:null,
-projectName:'My Project'}
+projectName:'My Project',resolution:1080,frameRate:60,canvasWidth:1920,canvasHeight:1080}
 ;
 mediaURL=audioURL=overlayURL=null;
 $('preview').pause();
@@ -1565,8 +1575,17 @@ $('previewText').textContent=state.text||state.caption||'';
 $('previewText').style.display=(state.text||state.caption)?'block':'none';
 $('preview').playbackRate=state.speed;
 $('projectTitle').textContent=state.projectName;
-$('stage').style.aspectRatio=state.ratio==='original'?'auto':state.ratio.replace(':',
-'/')}
+layoutCanvas()}
+function layoutCanvas(){
+ const stage=$('stage'),wrap=$('previewWrap'); if(!stage||!wrap)return;
+ const ratio=state.ratio==='original'?(state.canvasWidth/state.canvasHeight||16/9):Number((state.ratio||'16:9').split(':')[0])/Number((state.ratio||'16:9').split(':')[1]);
+ const availableW=Math.max(1,wrap.clientWidth-16),availableH=Math.max(1,wrap.clientHeight-16);
+ let w=Math.min(availableW,availableH*ratio),h=w/ratio;
+ if(h>availableH){h=availableH;w=h*ratio}
+ stage.style.width=Math.floor(w)+'px';stage.style.height=Math.floor(h)+'px';stage.style.aspectRatio=ratio;
+ stage.style.background=state.background||'#000';
+ stage.dataset.canvasWidth=state.canvasWidth||'';stage.dataset.canvasHeight=state.canvasHeight||'';
+}
 function setTimelineZoom(v){
 zoom=Number(v);
 renderTimeline()}
@@ -2537,12 +2556,12 @@ const status=$('exportStatus');
 try{
 stopPlayback();
 const q=Number($('exportQuality').value),
-ratio=state.ratio==='9:16'?9/16:state.ratio==='1:1'?1:16/9,
+ratio=state.ratio==='original'?(state.canvasWidth/state.canvasHeight||16/9):Number((state.ratio||'16:9').split(':')[0])/Number((state.ratio||'16:9').split(':')[1]),
 canvas=document.createElement('canvas');
-canvas.width=q;
-canvas.height=Math.round(q/ratio);
+canvas.width=Math.round(q*Math.max(1,ratio));
+canvas.height=Math.round(q*Math.max(1,1/ratio));
 const ctx=canvas.getContext('2d');
-stream=canvas.captureStream(30);
+stream=canvas.captureStream(Number(state.frameRate)||30);
 const mime=['video/mp4;codecs=avc1',
 'video/mp4',
 'video/webm;codecs=vp9',
@@ -3741,6 +3760,7 @@ arguments)}
 ;
 window.splitClip.__vxWrapped=true}
 }
+window.addEventListener('resize',()=>requestAnimationFrame(layoutCanvas));
 function init(){
 createWorkspaceControls();
 installTimelineEvents();
