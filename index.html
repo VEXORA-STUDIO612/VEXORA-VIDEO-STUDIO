@@ -3568,7 +3568,7 @@ stage.dataset.vxEvents='1';
 let canvasDrag=null;
 stage.addEventListener('pointerdown',e=>{
 const target=e.target.closest('#previewText,.vx-canvas-shape');
-if(!target||target.style.display==='none')return;
+if(!target||target.style.display==='none'||target.classList.contains('hidden'))return;
 e.preventDefault();
 e.stopPropagation();
 if(target.classList.contains('vx-canvas-shape')){
@@ -3578,28 +3578,33 @@ target.classList.add('vx-active');
 const rect=stage.getBoundingClientRect();
 const tr=target.getBoundingClientRect();
 canvasDrag={target,pointerId:e.pointerId,rect,startX:e.clientX,startY:e.clientY,left:tr.left-rect.left,top:tr.top-rect.top};
-try{target.setPointerCapture(e.pointerId)}catch(err){}
+try{stage.setPointerCapture(e.pointerId)}catch(err){}
 target.style.cursor='grabbing';
+target.style.touchAction='none';
 });
-stage.addEventListener('pointermove',e=>{
+window.addEventListener('pointermove',e=>{
 if(!canvasDrag||canvasDrag.pointerId!==e.pointerId)return;
+e.preventDefault();
 const d=canvasDrag;
 const maxX=Math.max(0,d.rect.width-d.target.offsetWidth);
 const maxY=Math.max(0,d.rect.height-d.target.offsetHeight);
 const x=Math.max(0,Math.min(maxX,d.left+e.clientX-d.startX));
 const y=Math.max(0,Math.min(maxY,d.top+e.clientY-d.startY));
-d.target.style.left=(x/d.rect.width*100)+'%';
-d.target.style.top=(y/d.rect.height*100)+'%';
+d.target.style.left=(x/Math.max(1,d.rect.width)*100)+'%';
+d.target.style.top=(y/Math.max(1,d.rect.height)*100)+'%';
 d.target.style.right='auto';
+d.target.style.bottom='auto';
 d.target.style.transform='none';
-});
+},{passive:false});
 const finishCanvasDrag=e=>{
 if(!canvasDrag||canvasDrag.pointerId!==e.pointerId)return;
 canvasDrag.target.style.cursor='grab';
+try{if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId)}catch(err){}
 canvasDrag=null;
 };
-stage.addEventListener('pointerup',finishCanvasDrag);
-stage.addEventListener('pointercancel',finishCanvasDrag);}
+window.addEventListener('pointerup',finishCanvasDrag);
+window.addEventListener('pointercancel',finishCanvasDrag);
+}
 const preview=$v('preview');
 if(preview&&!preview.dataset.vxFrame){
 preview.dataset.vxFrame='1';
@@ -3699,8 +3704,3 @@ renderKeyframes}
 ;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 init);
-else init();
-}
-)();
-
-</script></body></html>
