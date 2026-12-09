@@ -3783,4 +3783,72 @@ addTrackLayer,
 addShape,
 renderKeyframes}
 ;
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded'
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
+init);
+else init();
+}
+)();
+
+</script>
+<script>
+/* VEXORA MOBILE INTERACTION RECOVERY LAYER
+   Keeps the existing editor intact and provides direct, user-gesture-bound
+   handlers for the main home-screen actions on mobile Safari. */
+(function(){
+  'use strict';
+  function byId(id){return document.getElementById(id);}
+  function safeRun(fn){
+    try{ if(typeof fn==='function'){ fn(); return true; } }
+    catch(err){ showProblem(err); }
+    return false;
+  }
+  function showProblem(err){
+    var old=byId('vexoraRuntimeNotice');
+    if(!old){old=document.createElement('div');old.id='vexoraRuntimeNotice';old.style.cssText='position:fixed;z-index:100000;left:12px;right:12px;bottom:18px;padding:13px 15px;border:1px solid #a879ff;border-radius:14px;background:#171322;color:#fff;font:13px/1.5 sans-serif;box-shadow:0 8px 35px #0009';document.body.appendChild(old);}
+    old.textContent='VEXORA: هەڵەیەک ڕوویدا. '+(err&&err.message?err.message:'تکایە پەڕەکە نوێ بکەرەوە.');
+  }
+  function pick(id){
+    var input=byId(id);
+    if(!input){showProblem(new Error('Media picker نەدۆزرایەوە'));return;}
+    try{input.value='';input.click();}catch(err){showProblem(err);}
+  }
+  function runHomeAction(action){
+    if(action==='video'){pick('fileVideo');return;}
+    if(action==='photo'){pick('filePhoto');return;}
+    if(action==='media'){pick('fileMedia');return;}
+    if(action==='project'){safeRun(window.newProject);return;}
+    if(action==='templates'){safeRun(window.openTemplates);return;}
+    if(action==='ai'){safeRun(window.openAIStudio);return;}
+  }
+  function install(){
+    var home=byId('home');
+    if(!home||home.__vexoraRecoveryInstalled)return;
+    home.__vexoraRecoveryInstalled=true;
+    home.addEventListener('click',function(e){
+      var card=e.target.closest('.create-card');
+      if(card){e.preventDefault();e.stopImmediatePropagation();runHomeAction(card.classList.contains('photo')?'photo':'video');return;}
+      var shortcut=e.target.closest('.shortcut');
+      if(shortcut){
+        var label=(shortcut.textContent||'').toLowerCase();
+        e.preventDefault();e.stopImmediatePropagation();
+        if(label.indexOf('قاڵب')!==-1)runHomeAction('templates');
+        else if(label.indexOf('میدیا')!==-1)runHomeAction('media');
+        else runHomeAction('project');
+        return;
+      }
+      var ai=e.target.closest('.home-ai button');
+      if(ai){e.preventDefault();e.stopImmediatePropagation();runHomeAction('ai');}
+    },true);
+    window.addEventListener('error',function(e){
+      if(e&&e.message)showProblem(new Error(e.message));
+    });
+    window.addEventListener('unhandledrejection',function(e){
+      var reason=e&&e.reason;showProblem(reason instanceof Error?reason:new Error(String(reason||'Promise error')));
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
+  else install();
+})();
+</script>
+
+</body></html>
