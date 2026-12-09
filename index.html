@@ -1121,6 +1121,30 @@ padding-inline:8px}
 }
 
 
+
+/* VEXORA CREATE PROJECT WORKFLOW */
+#createProjectModal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,3,10,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#createProjectModal.open{display:flex}
+.project-dialog{width:min(100%,520px);max-height:min(92dvh,850px);overflow:auto;background:linear-gradient(155deg,#171522,#0b0b12 68%);border:1px solid rgba(164,125,255,.3);border-radius:24px;padding:20px;box-shadow:0 24px 90px #000a;color:#f7f4ff}
+.project-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.project-dialog-head h2{margin:0;font-size:23px;letter-spacing:.2px}.project-dialog-head p{margin:5px 0 0;color:#aaa3ba;font-size:11px;letter-spacing:2px}
+.project-close{border:1px solid #393247;background:#211d2c;color:#eee;border-radius:12px;width:38px;height:38px;font-size:22px}
+.project-field{margin:15px 0}.project-field>label{display:block;font-size:13px;font-weight:700;margin-bottom:8px;color:#e7e0f6}
+.project-input,.project-select{width:100%;min-height:46px;border:1px solid #393348;border-radius:12px;background:#100f18;color:#fff;padding:0 13px;font:inherit;outline:none}
+.project-input:focus,.project-select:focus{border-color:#9a72f5;box-shadow:0 0 0 3px #9a72f522}
+.project-ratios{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.project-ratio{min-height:70px;border:1px solid #393348;border-radius:13px;background:#100f18;color:#d8d1e6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:12px}
+.project-ratio .ratio-shape{display:block;border:1.5px solid #a99bbd;border-radius:3px;width:25px;height:16px}
+.project-ratio[data-ratio="9:16"] .ratio-shape{width:13px;height:23px}.project-ratio[data-ratio="4:5"] .ratio-shape{width:16px;height:20px}.project-ratio[data-ratio="1:1"] .ratio-shape{width:19px;height:19px}.project-ratio[data-ratio="4:3"] .ratio-shape{width:22px;height:17px}
+.project-ratio.active{border-color:#9a72f5;background:linear-gradient(145deg,#33234f,#1b1728);color:#fff;box-shadow:inset 0 0 0 1px #9a72f555}
+.project-ratio.active .ratio-shape{border-color:#c8aaff}
+.project-two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.project-size-readout{min-height:46px;display:flex;align-items:center;padding:0 13px;border:1px solid #393348;border-radius:12px;background:#100f18;color:#d8c9ff;font-weight:700;font-variant-numeric:tabular-nums}
+.project-backgrounds{display:flex;gap:9px;flex-wrap:wrap}.project-bg{display:flex;align-items:center;gap:7px;border:1px solid #393348;border-radius:12px;padding:9px 11px;background:#100f18;color:#eee;font-size:12px}.project-bg.active{border-color:#9a72f5;background:#282039}.project-bg-swatch{width:18px;height:18px;border-radius:6px;border:1px solid #777}
+.project-create-btn{width:100%;min-height:52px;border:0;border-radius:15px;background:linear-gradient(100deg,#7750d5,#a14ed5);color:#fff;font-weight:800;font-size:15px;margin-top:19px;box-shadow:0 9px 28px #7c4bd544}
+.project-create-note{margin:10px 0 0;text-align:center;color:#898197;font-size:10px}
+@media(max-width:390px){.project-dialog{padding:15px;border-radius:20px}.project-ratios{gap:5px}.project-ratio{min-height:64px;font-size:11px}.project-dialog-head h2{font-size:20px}}
+
 </style></head><body>
 <header><div class="logo">VEXORA<small>VIDEO STUDIO</small></div><div class="header-actions"><button class="btn" onclick="goHome()">⌂</button><button class="btn primary" id="saveHeaderBtn" onclick="saveProject()">Save</button></div></header>
 <section id="home"><div class="home-top"><div class="home-greeting">بەخێربێیت بۆ ستۆدیۆکەت<strong>چی دروست دەکەیت؟</strong></div><div class="avatar">V</div></div><div class="home-hero"><div class="hero-kicker">CREATIVE WORKSPACE</div><h2>VEXORA STUDIO</h2><p>بیرۆکەکانت بکە بە ڤیدیۆ و وێنەیەکی تایبەت. هەموو پڕۆژەکانت لە یەک شوێندا بەڕێوە ببە.</p><div class="hero-line"></div></div>
@@ -1128,6 +1152,31 @@ padding-inline:8px}
 <div class="project-tools"><input id="projectSearch" class="project-search" type="search" placeholder="گەڕان بە ناوی پڕۆژە..." oninput="renderProjects()"><select id="projectSort" class="project-sort" onchange="renderProjects()"><option value="newest">نوێترین</option><option value="oldest">کۆنترین</option><option value="name">ناو</option></select></div><div id="projects" class="project-list"></div>
 <div class="home-section"><h3>دروستکردنی پڕۆژەی نوێ</h3><small>CREATE NEW</small></div><div class="create-grid"><button class="create-card" onclick="newVideo()"><span class="big-icon">▶</span><span><strong>New Video</strong><small>تەنیا ڤیدیۆکانت هەڵبژێرە و دەستکارییان بکە</small></span></button><button class="create-card photo" onclick="newPhoto()"><span class="big-icon">▧</span><span><strong>New Photo</strong><small>تەنیا وێنەکانت هەڵبژێرە و دەستکارییان بکە</small></span></button></div>
 <div class="home-shortcuts"><button class="shortcut" onclick="newProject()"><span>＋</span>پڕۆژەی بەتاڵ</button><button class="shortcut" onclick="addMedia()"><span>▤</span>زیادکردنی میدیا</button><button class="shortcut" onclick="openTemplates()"><span>▦</span>قاڵبەکان</button></div><div class="home-ai"><div><strong>✦ VEXORA AI STUDIO</strong><small>ئامرازە زیرەکەکان لە یەک شوێندا</small></div><button onclick="openAIStudio()">کردنەوە ←</button></div><footer>CREATED BY H 4 M A<br>CREATE WITHOUT LIMITS · © 2026 VEXORA</footer></section>
+
+<div id="createProjectModal" role="dialog" aria-modal="true" aria-labelledby="createProjectTitle">
+ <div class="project-dialog">
+  <div class="project-dialog-head"><div><h2 id="createProjectTitle">Create Project</h2><p>VEXORA · PROJECT ELEMENT</p></div><button class="project-close" type="button" aria-label="Close" onclick="closeCreateProject()">×</button></div>
+  <div class="project-field"><label for="newProjectName">Project Name</label><input class="project-input" id="newProjectName" maxlength="70" value="Project Name 10" placeholder="Project Name 10" autocomplete="off"></div>
+  <div class="project-field"><label>Aspect Ratio</label><div class="project-ratios" id="projectRatioChoices">
+   <button type="button" class="project-ratio active" data-ratio="16:9" onclick="chooseProjectRatio('16:9',this)"><i class="ratio-shape"></i>16:9</button>
+   <button type="button" class="project-ratio" data-ratio="9:16" onclick="chooseProjectRatio('9:16',this)"><i class="ratio-shape"></i>9:16</button>
+   <button type="button" class="project-ratio" data-ratio="4:5" onclick="chooseProjectRatio('4:5',this)"><i class="ratio-shape"></i>4:5</button>
+   <button type="button" class="project-ratio" data-ratio="1:1" onclick="chooseProjectRatio('1:1',this)"><i class="ratio-shape"></i>1:1</button>
+   <button type="button" class="project-ratio" data-ratio="4:3" onclick="chooseProjectRatio('4:3',this)"><i class="ratio-shape"></i>4:3</button>
+  </div></div>
+  <div class="project-two-col"><div class="project-field"><label for="newProjectResolution">Resolution</label><select class="project-select" id="newProjectResolution" onchange="updateProjectDimensions()"><option value="720">720p (HD)</option><option value="1080" selected>1080p (FHD)</option><option value="1440">1440p (QHD)</option><option value="2160">2160p (4K)</option></select></div><div class="project-field"><label>Composition Size</label><div class="project-size-readout" id="projectCompositionSize">1920 × 1080</div></div></div>
+  <div class="project-field"><label for="newProjectFPS">Frame Rate</label><select class="project-select" id="newProjectFPS"><option value="24">24 fps</option><option value="25">25 fps</option><option value="30">30 fps</option><option value="50">50 fps</option><option value="60" selected>60 fps</option><option value="120">120 fps</option></select></div>
+  <div class="project-field"><label>Background</label><div class="project-backgrounds" id="projectBackgroundChoices">
+   <button type="button" class="project-bg active" data-bg="#000000" onclick="chooseProjectBackground('#000000',this)"><i class="project-bg-swatch" style="background:#000"></i>Black</button>
+   <button type="button" class="project-bg" data-bg="#ffffff" onclick="chooseProjectBackground('#ffffff',this)"><i class="project-bg-swatch" style="background:#fff"></i>White</button>
+   <button type="button" class="project-bg" data-bg="#20202a" onclick="chooseProjectBackground('#20202a',this)"><i class="project-bg-swatch" style="background:#20202a"></i>Dark Grey</button>
+   <label class="project-bg" for="newProjectCustomBg"><i class="project-bg-swatch" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></i>Custom</label><input id="newProjectCustomBg" type="color" value="#000000" aria-label="Custom background color" style="width:1px;height:1px;opacity:0;position:absolute" onchange="chooseProjectBackground(this.value,null)">
+  </div></div>
+  <button type="button" class="project-create-btn" onclick="createProjectFromSettings()">Create from scratch&nbsp; →</button>
+  <p class="project-create-note">Your canvas settings will be applied to the new editing project.</p>
+ </div>
+</div>
+
 <section id="editor" class="hidden"><div class="editor-top"><span id="projectTitle">My Project</span><span>VEXORA EDITOR</span></div><div class="workspace-nav" id="workspaceNav"><button class="active" data-ws="edit" onclick="workspaceTab('edit',this)">◈ ژووری ئیدیت</button><button data-ws="effects" onclick="workspaceTab('effects',this)">✧ Effects</button><button data-ws="layers" onclick="workspaceTab('layers',this)">▤ Layers</button><button data-ws="inspector" onclick="workspaceTab('inspector',this)">☷ Inspector</button><button data-ws="pro" onclick="workspaceTab('pro',this)">✦ VEXORA PRO</button></div><div class="preview-wrap" id="previewWrap"><div class="preview-top"><span>PREVIEW</span><span id="durationLabel">00:00</span></div><div id="stage"><div id="emptyPreview">ڤیدیۆ یان وێنەیەک زیاد بکە</div><video id="preview" playsinline class="hidden"></video><img id="previewImage" class="hidden"><div id="previewText"></div></div></div><div class="preview-controls"><button onclick="seekStart()">⏮</button><button onclick="togglePlay()" id="playBtn">▶</button><button onclick="seekEnd()">⏭</button><span id="currentTime">00:00 / 00:00</span></div>
 <div class="timeline-shell"><div class="timeline-toolbar"><strong>◈ MULTI-TRACK TIMELINE</strong><div class="zoom-control"><span>−</span><input id="zoomSlider" type="range" min="18" max="100" value="42" oninput="setTimelineZoom(this.value)"><span>＋</span></div><span id="clipCount">0 CLIPS</span></div><div class="timeline-viewport" id="timelineViewport"><div class="timeline-canvas" id="timelineCanvas"><div class="timeline-ruler" id="timelineRuler"></div><div class="track-row"><div class="track-name">VIDEO</div><div class="track-lane" id="clipTrack"></div></div><div class="track-row"><div class="track-name">AUDIO</div><div class="track-lane" id="audioTrack"></div></div><div class="track-row"><div class="track-name">TEXT</div><div class="track-lane" id="textTrack"></div></div><div class="track-row"><div class="track-name">OVERLAY</div><div class="track-lane" id="overlayTrack"></div></div><div class="playhead" id="playhead"></div><div class="timeline-hit" id="timelineHit"></div></div></div><div class="timeline-actions"><button class="btn" onclick="addMedia()">＋ Media</button><button class="btn" onclick="splitClip()">✂ Split</button><button class="btn" onclick="trimClip()">Trim</button><button class="btn" onclick="removeSelected()">⌫ سڕینەوە</button><button class="btn" onclick="moveClip(-1)">◀ پێشتر</button><button class="btn" onclick="moveClip(1)">پاشتر ▶</button></div></div><nav class="bottom-tools" id="toolbar"></nav></section>
 <div id="sheet" class="hidden"><div class="sheet-head"><strong id="sheetTitle">TOOL</strong><button class="close" onclick="closeSheet()">✕</button></div><div class="sheet-body" id="sheetBody"></div></div>
@@ -1324,12 +1373,44 @@ $('editor').classList.add('hidden');
 $('home').classList.remove('hidden');
 closeSheet();
 renderProjects()}
+let projectSetup={name:'Project Name 10',ratio:'16:9',resolution:1080,fps:60,background:'#000000'};
 function newProject(){
-pendingStart=null;
-pendingTemplate=null;
-resetState();
-showEditor();
-toast('پڕۆژەی نوێ ئامادەیە')}
+ pendingStart=null; pendingTemplate=null;
+ projectSetup={name:'Project Name 10',ratio:'16:9',resolution:1080,fps:60,background:'#000000'};
+ const modal=$('createProjectModal');
+ $('newProjectName').value=projectSetup.name;
+ $('newProjectResolution').value=String(projectSetup.resolution);
+ $('newProjectFPS').value=String(projectSetup.fps);
+ $('newProjectCustomBg').value='#000000';
+ document.querySelectorAll('.project-ratio').forEach(b=>b.classList.toggle('active',b.dataset.ratio===projectSetup.ratio));
+ document.querySelectorAll('.project-bg').forEach(b=>b.classList.toggle('active',b.dataset.bg===projectSetup.background));
+ updateProjectDimensions(); modal.classList.add('open'); document.body.style.overflow='hidden';
+ setTimeout(()=>$('newProjectName').focus(),80);
+}
+function closeCreateProject(){ $('createProjectModal').classList.remove('open'); document.body.style.overflow=''; }
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('createProjectModal')?.classList.contains('open'))closeCreateProject()});
+$('createProjectModal').addEventListener('click',e=>{if(e.target.id==='createProjectModal')closeCreateProject()});
+function chooseProjectRatio(ratio,button){ projectSetup.ratio=ratio; document.querySelectorAll('.project-ratio').forEach(b=>b.classList.toggle('active',b===button)); updateProjectDimensions(); }
+function updateProjectDimensions(){
+ const short=Number($('newProjectResolution').value)||1080, ratio=projectSetup.ratio||'16:9';
+ const [a,b]=ratio.split(':').map(Number); let w,h;
+ if(a>=b){h=short;w=Math.round(short*a/b)}else{w=short;h=Math.round(short*b/a)}
+ $('projectCompositionSize').textContent=w+' × '+h;
+ projectSetup.resolution=short;
+}
+function chooseProjectBackground(color,button){
+ projectSetup.background=color;
+ document.querySelectorAll('.project-bg').forEach(b=>b.classList.toggle('active',button?b===button:b.dataset.bg===color));
+ $('newProjectCustomBg').value=color;
+}
+function createProjectFromSettings(){
+ const name=($('newProjectName').value||'').trim();
+ if(!name){toast('تکایە ناوی پرۆژەکە بنووسە');$('newProjectName').focus();return}
+ projectSetup.name=name; projectSetup.ratio=projectSetup.ratio||'16:9'; projectSetup.resolution=Number($('newProjectResolution').value)||1080; projectSetup.fps=Number($('newProjectFPS').value)||60;
+ closeCreateProject(); resetState();
+ state.projectName=projectSetup.name; state.ratio=projectSetup.ratio; state.resolution=projectSetup.resolution; state.frameRate=projectSetup.fps; state.background=projectSetup.background;
+ showEditor(); updatePreview(); toast('پڕۆژەی نوێ بە ڕێکخستنەکانت دروست کرا');
+}
 function resetState(){
 stopPlayback();
 [mediaURL,
@@ -3702,5 +3783,4 @@ addTrackLayer,
 addShape,
 renderKeyframes}
 ;
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
-init);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded'
