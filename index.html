@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
@@ -38,22 +39,37 @@ header{height:58px;background:#101019;border-bottom:1px solid var(--line);displa
 .project-search{flex:1;min-width:0;background:#171722;border:1px solid #303044;border-radius:11px;color:white;padding:11px 12px;font-size:12px;outline:none}
 .project-search:focus{border-color:#8962d8}
 .project-sort{width:115px;background:#171722;border:1px solid #303044;border-radius:11px;color:#ddd;padding:10px 7px;font-size:11px;outline:none}
-.project-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.project{background:#15151f;border:1px solid #303044;border-radius:15px;overflow:hidden;min-width:0;transition:.2s}
-.project:active{transform:scale(.985)}
-.project-thumb{height:125px;background:linear-gradient(135deg,#28213d,#11111a);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.project-list{display:grid;grid-template-columns:1fr;gap:14px}
+.project{background:linear-gradient(145deg,#1a1a28,#11111a);border:1px solid #343448;border-radius:17px;overflow:hidden;min-width:0;box-shadow:0 7px 20px #0003;transition:transform .2s,border-color .2s}
+.project:active{transform:scale(.99);border-color:#8962d8}
+.project-thumb{height:190px;background:radial-gradient(ellipse at 50% 35%,#49336d 0%,transparent 55%),linear-gradient(145deg,#28213d,#101019);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
 .project-thumb img,.project-thumb video{width:100%;height:100%;object-fit:cover}
-.project-thumb .thumb-icon{font-size:34px;color:#a98bff}
-.project-thumb:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0007,transparent 55%);pointer-events:none}
-.project-type{position:absolute;z-index:2;top:8px;right:8px;background:#08080bbd;border:1px solid #ffffff20;border-radius:6px;padding:5px 7px;font-size:9px}
-.project-info{padding:11px}
-.project strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;margin-bottom:6px}
-.project small{color:var(--muted);font-size:10px}
-.project-actions{display:flex;gap:5px;margin-top:10px}
-.project-actions button{flex:1;min-width:0;padding:8px 3px;border-radius:7px;background:#292939;font-size:9px}
-.project-actions button:first-child{background:#493477}
-.empty-projects{grid-column:1/-1;border:1px dashed #39394c;border-radius:15px;padding:25px 12px;text-align:center;color:#888;font-size:12px;line-height:2.1}
-.empty-projects b{display:block;color:#d3c1ff;font-size:13px}
+.project-thumb:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(0deg,#08080df0,transparent);pointer-events:none}
+.project-type{position:absolute;z-index:3;top:11px;right:11px;background:#090910d9;border:1px solid #ffffff2b;border-radius:7px;padding:6px 9px;font-size:9px;color:#e4d8ff;backdrop-filter:blur(8px)}
+.project-play{position:absolute;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);width:45px;height:45px;border-radius:50%;display:grid;place-items:center;background:#090910a8;border:1px solid #ffffff70;font-size:17px;color:white;pointer-events:none}
+.project-thumb-bottom{position:absolute;z-index:3;bottom:11px;right:12px;left:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:white;font-size:10px}
+.project-thumb-bottom span{background:#090910a8;border-radius:6px;padding:5px 8px}
+.project-info{padding:13px}
+.project-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.project-info strong{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#f5f1ff}
+.project-info .project-date{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;color:#9999ad;font-size:10px}
+.project-actions{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:6px;margin-top:13px}
+.project-actions button{min-width:0;padding:10px 3px;border-radius:8px;background:#292939;font-size:10px;color:#ddd}
+.project-actions button:first-child{background:linear-gradient(120deg,#7046c5,#493477);color:white}
+.project-actions button:last-child{background:#48242f;color:#ffb8c4}
+.project-actions button:active{filter:brightness(1.25)}
+.project-empty-icon{width:55px;height:55px;border-radius:17px;margin:0 auto 10px;display:grid;place-items:center;background:#302447;color:#c8aaff;font-size:25px}
+.empty-projects{grid-column:1/-1;border:1px dashed #51446a;border-radius:17px;padding:28px 15px;text-align:center;color:#999;font-size:12px;line-height:2;background:linear-gradient(145deg,#171522,#111119)}
+.empty-projects b{display:block;color:#e1d2ff;font-size:14px;margin-bottom:5px}
+.project-overview{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 13px}
+.project-stat{background:linear-gradient(145deg,#201b32,#151520);border:1px solid #39304e;border-radius:13px;padding:12px;min-width:0}
+.project-stat span{display:block;color:#aaa;font-size:10px;margin-bottom:7px}
+.project-stat strong{font-size:22px;color:#e8dcff}
+.project-stat small{display:block;color:#888;font-size:9px;margin-top:4px}
+.project-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:25px 0 13px}
+.project-heading h3{font-size:17px;margin:0}
+.project-heading small{font-size:9px;color:#a98bff;letter-spacing:1.5px}
+.project-search:focus,.project-sort:focus{border-color:#9b75ed}
 .create-title{font-size:14px;margin:0 0 12px;color:#e7e3f2}
 .create-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .create-card{min-height:145px;border-radius:18px;padding:16px;text-align:right;position:relative;overflow:hidden;border:1px solid #484064;background:linear-gradient(145deg,#6942c8,#30204e 75%);display:flex;flex-direction:column;justify-content:space-between}
@@ -125,14 +141,14 @@ footer{text-align:center;color:#777;font-size:10px;padding:28px 0}
 .note{font-size:11px;color:#aaa;line-height:1.7}
 .trim-status{font-size:11px;margin:8px 0;color:var(--green)}
 .trim-invalid{color:#ff8585!important}
+@media(min-width:600px){.project-list{grid-template-columns:repeat(2,minmax(0,1fr))}.project-thumb{height:175px}}
 @media(min-width:750px){
 #editor{height:calc(100vh - 58px);max-width:950px;margin:auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .preview-wrap{flex-basis:40%;max-height:420px}
 .bottom-tools{justify-content:center}
 #sheet{left:50%;right:auto;transform:translateX(-50%);width:min(620px,100%)}
-.project-list{grid-template-columns:repeat(3,minmax(0,1fr))}
-.project-thumb{height:155px}
 }
+@media(min-width:900px){.project-list{grid-template-columns:repeat(3,minmax(0,1fr))}.project-thumb{height:165px}}
 </style>
 </head>
 <body>
@@ -157,10 +173,27 @@ footer{text-align:center;color:#777;font-size:10px;padding:28px 0}
   <div class="hero-line"></div>
  </div>
 
- <div class="home-section">
-  <h3>پڕۆژەکانت</h3>
+ <div class="project-heading">
+  <div>
+   <h3>پڕۆژەکانت</h3>
+   <small>MY CREATIVE WORKSPACE</small>
+  </div>
   <small>PROJECT GALLERY</small>
  </div>
+
+ <div class="project-overview">
+  <div class="project-stat">
+   <span>هەموو پڕۆژەکان</span>
+   <strong id="projectTotal">0</strong>
+   <small>پڕۆژەی پاشەکەوتکراو</small>
+  </div>
+  <div class="project-stat">
+   <span>کۆی کلیپەکان</span>
+   <strong id="clipTotal">0</strong>
+   <small>ڤیدیۆ و وێنە</small>
+  </div>
+ </div>
+
  <div class="project-tools">
   <input id="projectSearch" class="project-search" type="search" placeholder="گەڕان بە ناوی پڕۆژە..." oninput="renderProjects()">
   <select id="projectSort" class="project-sort" onchange="renderProjects()">
@@ -811,59 +844,166 @@ async function saveProject(){
 
 async function renderProjects(){
  try{
-  if(!db)await initDB();if(!db)return;
+  if(!db)await initDB();
+  if(!db)return;
   const req=db.transaction('projects','readonly').objectStore('projects').getAll();
   req.onsuccess=()=>{
-   const list=$('projects');list.innerHTML='';
+   const list=$('projects');
+   list.innerHTML='';
+   const allProjects=req.result||[];
+   const totalClips=allProjects.reduce((sum,p)=>sum+(p.clips?.length||0),0);
+   if($('projectTotal'))$('projectTotal').textContent=allProjects.length;
+   if($('clipTotal'))$('clipTotal').textContent=totalClips;
+
    const search=($('projectSearch')?.value||'').trim().toLowerCase();
    const sort=$('projectSort')?.value||'newest';
-   let projects=req.result||[];
-   projects=projects.filter(p=>(p.projectName||'My Project').toLowerCase().includes(search));
+   let projects=allProjects.filter(p=>(p.projectName||'My Project').toLowerCase().includes(search));
+
    projects.sort((a,b)=>{
     if(sort==='oldest')return (a.savedAt||0)-(b.savedAt||0);
     if(sort==='name')return (a.projectName||'').localeCompare(b.projectName||'');
     return (b.savedAt||0)-(a.savedAt||0);
    });
+
    projects.forEach(pr=>{
-    const card=document.createElement('div');card.className='project';
-    const thumb=document.createElement('div');thumb.className='project-thumb';
+    const card=document.createElement('article');
+    card.className='project';
+
+    const thumb=document.createElement('div');
+    thumb.className='project-thumb';
+
     const first=pr.clips&&pr.clips[0];
-    const type=document.createElement('span');type.className='project-type';
+    const type=document.createElement('span');
+    type.className='project-type';
     type.textContent=first?(first.type==='image'?'PHOTO PROJECT':'VIDEO PROJECT'):'EMPTY PROJECT';
     thumb.appendChild(type);
+
     if(first&&first.file){
      const u=URL.createObjectURL(first.file);
      if(first.type==='image'){
-      const im=document.createElement('img');im.src=u;thumb.appendChild(im);
+      const im=document.createElement('img');
+      im.src=u;
+      im.alt=pr.projectName||'Project preview';
+      thumb.appendChild(im);
       im.onload=()=>URL.revokeObjectURL(u);
       im.onerror=()=>URL.revokeObjectURL(u);
      }else{
-      const v=document.createElement('video');v.src=u;v.muted=true;v.playsInline=true;v.preload='metadata';
-      v.onloadedmetadata=()=>{try{v.currentTime=Math.min(.5,v.duration/3)}catch(e){URL.revokeObjectURL(u)}};
+      const v=document.createElement('video');
+      v.src=u;
+      v.muted=true;
+      v.playsInline=true;
+      v.preload='metadata';
+      v.onloadedmetadata=()=>{
+       try{v.currentTime=Math.min(.5,v.duration/3)}
+       catch(e){URL.revokeObjectURL(u)}
+      };
       v.onseeked=()=>URL.revokeObjectURL(u);
       v.onerror=()=>URL.revokeObjectURL(u);
       thumb.appendChild(v);
      }
     }else{
-     const icon=document.createElement('span');icon.className='thumb-icon';icon.textContent='✦';thumb.appendChild(icon);
+     const icon=document.createElement('span');
+     icon.className='thumb-icon';
+     icon.textContent='✦';
+     thumb.appendChild(icon);
     }
-    const info=document.createElement('div');info.className='project-info';
-    const title=document.createElement('strong');title.textContent=pr.projectName||'My Project';
-    const date=document.createElement('small');date.textContent=new Date(pr.savedAt||Date.now()).toLocaleDateString()+' · '+(pr.clips?.length||0)+' کلیپ';
-    const actions=document.createElement('div');actions.className='project-actions';
-    const open=document.createElement('button');open.textContent='کردنەوە';open.onclick=()=>openProject(pr.id);
-    const duplicate=document.createElement('button');duplicate.textContent='لەبەرگرتنەوە';duplicate.onclick=()=>duplicateProject(pr.id);
-    const del=document.createElement('button');del.textContent='سڕینەوە';del.onclick=()=>deleteProject(pr.id);
-    actions.append(open,duplicate,del);info.append(title,date,actions);card.append(thumb,info);list.appendChild(card);
+
+    const play=document.createElement('span');
+    play.className='project-play';
+    play.textContent='▶';
+    thumb.appendChild(play);
+
+    const bottom=document.createElement('div');
+    bottom.className='project-thumb-bottom';
+    const clipLabel=document.createElement('span');
+    clipLabel.textContent=(pr.clips?.length||0)+' MEDIA';
+    const dateLabel=document.createElement('span');
+    dateLabel.textContent=new Date(pr.savedAt||Date.now()).toLocaleDateString();
+    bottom.append(clipLabel,dateLabel);
+    thumb.appendChild(bottom);
+
+    const info=document.createElement('div');
+    info.className='project-info';
+
+    const titleRow=document.createElement('div');
+    titleRow.className='project-title-row';
+
+    const title=document.createElement('strong');
+    title.textContent=pr.projectName||'My Project';
+    title.title=pr.projectName||'My Project';
+
+    titleRow.appendChild(title);
+
+    const date=document.createElement('div');
+    date.className='project-date';
+    const dateText=document.createElement('span');
+    dateText.textContent='◷ '+new Date(pr.savedAt||Date.now()).toLocaleString();
+    const countText=document.createElement('span');
+    countText.textContent='▤ '+(pr.clips?.length||0)+' کلیپ';
+    date.append(dateText,countText);
+
+    const actions=document.createElement('div');
+    actions.className='project-actions';
+
+    const open=document.createElement('button');
+    open.textContent='کردنەوە';
+    open.onclick=()=>openProject(pr.id);
+
+    const rename=document.createElement('button');
+    rename.textContent='ناو';
+    rename.onclick=()=>renameProject(pr.id);
+
+    const duplicate=document.createElement('button');
+    duplicate.textContent='لەبەرگرتنەوە';
+    duplicate.onclick=()=>duplicateProject(pr.id);
+
+    const del=document.createElement('button');
+    del.textContent='سڕینەوە';
+    del.onclick=()=>deleteProject(pr.id);
+
+    actions.append(open,rename,duplicate,del);
+    info.append(titleRow,date,actions);
+    card.append(thumb,info);
+    list.appendChild(card);
    });
+
    if(!projects.length){
     list.innerHTML=search
-     ?'<div class="empty-projects"><b>هیچ پڕۆژەیەک نەدۆزرایەوە</b>وشەیەکی تری گەڕان تاقی بکەرەوە.</div>'
-     :'<div class="empty-projects"><b>هێشتا پڕۆژەیەکت نییە</b>بە New Video یان New Photo دەست پێ بکە؛ پاشان Save بکە بۆ ئەوەی لێرە دەرکەوێت.</div>';
+     ?'<div class="empty-projects"><div class="project-empty-icon">⌕</div><b>هیچ پڕۆژەیەک نەدۆزرایەوە</b>وشەیەکی تری گەڕان تاقی بکەرەوە.</div>'
+     :'<div class="empty-projects"><div class="project-empty-icon">✦</div><b>هێشتا پڕۆژەیەکت نییە</b>بە New Video یان New Photo دەست پێ بکە؛ پاشان Save بکە بۆ ئەوەی پڕۆژەکەت لێرە پیشان بدرێت.</div>';
    }
   };
  }catch(e){toast('نەتوانرا لیستی پڕۆژەکان بخوێندرێتەوە')}
 }
+
+async function renameProject(id){
+ try{
+  if(!db)await initDB();
+  if(!db)return;
+  const req=db.transaction('projects','readonly').objectStore('projects').get(id);
+  req.onsuccess=()=>{
+   const pr=req.result;
+   if(!pr)return;
+   const name=prompt('ناوی نوێی پڕۆژەکە بنووسە:',pr.projectName||'My Project');
+   if(name===null)return;
+   const cleanName=name.trim();
+   if(!cleanName){toast('ناوی پڕۆژە نابێت بەتاڵ بێت');return}
+   pr.projectName=cleanName;
+   const tx=db.transaction('projects','readwrite');
+   tx.objectStore('projects').put(pr);
+   tx.oncomplete=()=>{
+    if(state.projectId===id){
+     state.projectName=cleanName;
+     $('projectTitle').textContent=cleanName;
+    }
+    toast('ناوی پڕۆژەکە گۆڕدرا');
+    renderProjects();
+   };
+   tx.onerror=()=>toast('گۆڕینی ناو سەرکەوتوو نەبوو');
+  };
+ }catch(e){toast('هەڵە لە گۆڕینی ناوی پڕۆژە')}
+}
+
 async function openProject(id){
  try{
   if(!db)await initDB();if(!db)return;
