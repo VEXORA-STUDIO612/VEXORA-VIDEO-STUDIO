@@ -21,7 +21,7 @@
 }
 * {box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body {background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
-button,input,select {font:inherit}
+button,input,select,textarea {font:inherit}
 button {cursor:pointer}
 header {
   height:65px;padding:0 17px;display:flex;align-items:center;
@@ -174,10 +174,14 @@ header {
 .wizard-preview-head strong {font-size:12px}
 .wizard-preview-head span {font-size:10px;color:var(--muted)}
 .preview-stage {
-  width:100%;height:165px;background:#000;border-radius:9px;
-  display:flex;align-items:center;justify-content:center;overflow:hidden
+  width:100%;height:220px;background:#08080d;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  position:relative
 }
-.preview-frame {border:1px solid #ffffff80;max-width:90%;max-height:90%;aspect-ratio:1/1;width:100%;height:auto}
+.preview-frame {
+  flex:none;display:block;border:1px solid #ffffff90;
+  box-shadow:0 0 18px #0009;overflow:hidden
+}
 .wizard-create {
   width:100%;height:52px;margin-top:22px;font-size:14px;
   box-shadow:0 7px 25px #8957f544
@@ -196,19 +200,24 @@ header {
 .editor-top button {border:0;color:white;background:none;font-size:13px}
 .preview-wrap {
   flex:0 0 30%;min-height:145px;max-height:36%;padding:12px;
-  display:flex;align-items:center;justify-content:center;background:#08080d
+  display:flex;align-items:center;justify-content:center;
+  background:#08080d;overflow:hidden
 }
 .preview {
-  height:100%;max-width:100%;aspect-ratio:16/9;background:#000;
-  border:1px solid #303044;border-radius:9px;overflow:hidden;
-  position:relative;display:flex;align-items:center;justify-content:center
+  flex:none;width:100px;height:100px;max-width:100%;max-height:100%;
+  background:#000;border:1px solid #303044;border-radius:9px;
+  overflow:hidden;position:relative
 }
-.preview video,.preview img {width:100%;height:100%;object-fit:contain}
+.preview video,.preview img {
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  object-fit:contain;object-position:center;background:transparent
+}
 .preview-text {
   position:absolute;bottom:12%;left:5%;right:5%;text-align:center;
-  color:white;font-weight:bold;text-shadow:0 2px 7px #000;pointer-events:none
+  color:white;font-weight:bold;text-shadow:0 2px 7px #000;pointer-events:none;
+  z-index:5
 }
-.empty-preview {color:#777;text-align:center;font-size:12px;line-height:2}
+.empty-preview {color:#777;text-align:center;font-size:12px;line-height:2;z-index:1}
 .preview-controls {
   display:flex;align-items:center;justify-content:center;gap:22px;
   height:42px;flex-shrink:0
@@ -228,7 +237,7 @@ header {
 .clip {
   min-width:65px;height:38px;border-radius:6px;background:#423078;
   border:1px solid #8b69ec;overflow:hidden;display:flex;align-items:center;
-  justify-content:center;color:white;font-size:10px;position:relative
+  justify-content:center;color:white;font-size:10px;position:relative;flex-shrink:0
 }
 .clip img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.65}
 .clip span {position:relative;z-index:1;padding:3px;text-shadow:0 1px 4px black}
@@ -319,7 +328,7 @@ header {
     <button onclick="saveProject()">پاشەکەوت</button>
   </div>
 
-  <div class="preview-wrap">
+  <div class="preview-wrap" id="editorPreviewStage">
     <div class="preview" id="preview">
       <div class="empty-preview" id="emptyPreview">🎬<br>میدیا زیاد بکە بۆ دەستکاریکردن</div>
       <video id="previewVideo" playsinline style="display:none"></video>
@@ -392,7 +401,6 @@ header {
   <button class="nav-btn" onclick="showPage('aiPage',this)"><span>✦</span>AI Studio</button>
 </div>
 
-<!-- New Project Wizard -->
 <div id="wizard">
   <div class="wizard-top">
     <button onclick="closeWizard()">✕ داخستن</button>
@@ -419,21 +427,11 @@ header {
     <div class="field">
       <div class="field-title">Aspect Ratio <small>ڕێژەی قەبارە</small></div>
       <div class="ratio-grid">
-        <button class="ratio-option active" data-ratio="16:9" onclick="setRatio('16:9',this)">
-          <span class="ratio-shape"></span>16:9
-        </button>
-        <button class="ratio-option" data-ratio="9:16" onclick="setRatio('9:16',this)">
-          <span class="ratio-shape r916"></span>9:16
-        </button>
-        <button class="ratio-option" data-ratio="4:5" onclick="setRatio('4:5',this)">
-          <span class="ratio-shape r45"></span>4:5
-        </button>
-        <button class="ratio-option" data-ratio="1:1" onclick="setRatio('1:1',this)">
-          <span class="ratio-shape r11"></span>1:1
-        </button>
-        <button class="ratio-option" data-ratio="4:3" onclick="setRatio('4:3',this)">
-          <span class="ratio-shape r43"></span>4:3
-        </button>
+        <button class="ratio-option active" data-ratio="16:9" onclick="setRatio('16:9',this)"><span class="ratio-shape"></span>16:9</button>
+        <button class="ratio-option" data-ratio="9:16" onclick="setRatio('9:16',this)"><span class="ratio-shape r916"></span>9:16</button>
+        <button class="ratio-option" data-ratio="4:5" onclick="setRatio('4:5',this)"><span class="ratio-shape r45"></span>4:5</button>
+        <button class="ratio-option" data-ratio="1:1" onclick="setRatio('1:1',this)"><span class="ratio-shape r11"></span>1:1</button>
+        <button class="ratio-option" data-ratio="4:3" onclick="setRatio('4:3',this)"><span class="ratio-shape r43"></span>4:3</button>
       </div>
     </div>
 
@@ -448,18 +446,10 @@ header {
     <div class="field">
       <div class="field-title">Resolution <small>کوالێتی دەرچوون</small></div>
       <div class="resolution-grid">
-        <button class="choice-card" data-resolution="720" onclick="setResolution(720,this)">
-          <strong>720p (HD)</strong><small>1280 class / HD</small>
-        </button>
-        <button class="choice-card active" data-resolution="1080" onclick="setResolution(1080,this)">
-          <strong>1080p (FHD)</strong><small>Full HD</small>
-        </button>
-        <button class="choice-card" data-resolution="1440" onclick="setResolution(1440,this)">
-          <strong>1440p (QHD)</strong><small>Quad HD</small>
-        </button>
-        <button class="choice-card" data-resolution="2160" onclick="setResolution(2160,this)">
-          <strong>2160p (4K)</strong><small>Ultra HD</small>
-        </button>
+        <button class="choice-card" data-resolution="720" onclick="setResolution(720,this)"><strong>720p (HD)</strong><small>HD</small></button>
+        <button class="choice-card active" data-resolution="1080" onclick="setResolution(1080,this)"><strong>1080p (FHD)</strong><small>Full HD</small></button>
+        <button class="choice-card" data-resolution="1440" onclick="setResolution(1440,this)"><strong>1440p (QHD)</strong><small>Quad HD</small></button>
+        <button class="choice-card" data-resolution="2160" onclick="setResolution(2160,this)"><strong>2160p (4K)</strong><small>Ultra HD</small></button>
       </div>
     </div>
 
@@ -480,13 +470,9 @@ header {
         <button class="bg-option" style="background:#fff" data-bg="#ffffff" onclick="setBackground('#ffffff',this)" aria-label="White"></button>
         <button class="bg-option" style="background:#20202e" data-bg="#20202e" onclick="setBackground('#20202e',this)" aria-label="Dark"></button>
         <button class="bg-option" style="background:#8957f5" data-bg="#8957f5" onclick="setBackground('#8957f5',this)" aria-label="Purple"></button>
-        <label class="bg-custom" title="Custom color">
-          <input type="color" id="customBackground" value="#000000" oninput="setCustomBackground(this.value)">
-        </label>
+        <label class="bg-custom" title="Custom color"><input type="color" id="customBackground" value="#000000" oninput="setCustomBackground(this.value)"></label>
       </div>
-      <div style="font-size:11px;color:var(--muted);margin-top:9px">
-        Background: <strong id="backgroundName" style="color:white">Black</strong>
-      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:9px">Background: <strong id="backgroundName" style="color:white">Black</strong></div>
     </div>
 
     <div class="wizard-preview">
@@ -574,6 +560,78 @@ function initDB() {
   request.onerror=()=>console.warn('Database unavailable');
 }
 
+/* COMPOSITION SIZE AND PREVIEW */
+function getCompositionSize() {
+  const h=Number(settings.resolution)||1080;
+  const ratios={
+    '16:9':[16,9],
+    '9:16':[9,16],
+    '4:5':[4,5],
+    '1:1':[1,1],
+    '4:3':[4,3]
+  };
+  const [rw,rh]=ratios[settings.ratio]||ratios['16:9'];
+
+  let width,height;
+  if(rw>=rh) {
+    height=h;
+    width=Math.round(h*rw/rh);
+  } else {
+    width=h;
+    height=Math.round(h*rh/rw);
+  }
+  return {width,height};
+}
+
+function fitComposition(element,ratio,container) {
+  if(!element||!container) return;
+
+  const parts=String(ratio||'16:9').split(':').map(Number);
+  const rw=parts[0],rh=parts[1];
+  if(!rw||!rh) return;
+
+  const bounds=container.getBoundingClientRect();
+  const maxWidth=Math.max(20,bounds.width-24);
+  const maxHeight=Math.max(20,bounds.height-24);
+
+  const scale=Math.min(maxWidth/rw,maxHeight/rh);
+  const width=Math.max(1,Math.floor(rw*scale));
+  const height=Math.max(1,Math.floor(rh*scale));
+
+  element.style.width=width+'px';
+  element.style.height=height+'px';
+  element.style.aspectRatio=rw+' / '+rh;
+}
+
+function updateWizard() {
+  const size=getCompositionSize();
+
+  $('compositionSize').textContent=size.width+' × '+size.height;
+  $('compositionRatio').textContent=settings.ratio;
+  $('previewDetails').textContent=size.width+' × '+size.height+' · '+settings.fps+' fps';
+  $('wizardFrame').style.background=settings.background;
+
+  fitComposition($('wizardFrame'),settings.ratio,$('wizardStage'));
+}
+
+function updateEditorComposition() {
+  if(!state.settings) return;
+
+  const ratio=state.settings.ratio||'16:9';
+  $('preview').style.background=state.settings.background||'#000000';
+
+  fitComposition(
+    $('preview'),
+    ratio,
+    $('editorPreviewStage')
+  );
+}
+
+window.addEventListener('resize',()=>{
+  updateWizard();
+  updateEditorComposition();
+});
+
 /* NEW PROJECT SETTINGS */
 function openWizard(mediaType=null) {
   pendingMedia=mediaType;
@@ -581,10 +639,21 @@ function openWizard(mediaType=null) {
     mode:'project',name:'',ratio:'16:9',
     resolution:1080,fps:60,background:'#000000'
   };
+
   $('newProjectName').value='';
+  document.querySelectorAll('.ratio-option').forEach(el=>el.classList.toggle('active',el.dataset.ratio==='16:9'));
+  document.querySelectorAll('.choice-card').forEach(el=>el.classList.toggle('active',el.dataset.resolution==='1080'));
+  document.querySelectorAll('.fps-option').forEach(el=>el.classList.toggle('active',el.textContent.trim()==='60 fps'));
+  document.querySelectorAll('.bg-option').forEach(el=>el.classList.toggle('active',el.dataset.bg==='#000000'));
+  $('backgroundName').textContent='Black';
+  $('customBackground').value='#000000';
+  setMode('project');
   updateWizard();
+
   $('wizard').style.display='block';
   $('bottomNav').style.display='none';
+
+  requestAnimationFrame(updateWizard);
 }
 
 function closeWizard() {
@@ -635,36 +704,6 @@ function setCustomBackground(color) {
   updateWizard();
 }
 
-function getCompositionSize() {
-  const h=settings.resolution;
-  const ratios={
-    '16:9':[16,9],
-    '9:16':[9,16],
-    '4:5':[4,5],
-    '1:1':[1,1],
-    '4:3':[4,3]
-  };
-  const [rw,rh]=ratios[settings.ratio];
-  let width,height;
-  if(rw>=rh) {
-    height=h;
-    width=Math.round(h*rw/rh);
-  } else {
-    width=h;
-    height=Math.round(h*rh/rw);
-  }
-  return {width,height};
-}
-
-function updateWizard() {
-  const size=getCompositionSize();
-  $('compositionSize').textContent=size.width+' × '+size.height;
-  $('compositionRatio').textContent=settings.ratio;
-  $('previewDetails').textContent=size.width+' × '+size.height+' · '+settings.fps+' fps';
-  $('wizardFrame').style.aspectRatio=settings.ratio.replace(':','/');
-  $('wizardFrame').style.background=settings.background;
-}
-
 function createFromWizard() {
   const name=$('newProjectName').value.trim();
   if(!name) {
@@ -692,8 +731,6 @@ function createFromWizard() {
     }
   };
 
-  $('preview').style.aspectRatio=settings.ratio.replace(':','/');
-  $('preview').style.background=settings.background;
   $('previewText').textContent='';
   $('previewImage').style.display='none';
   $('previewVideo').style.display='none';
@@ -701,26 +738,27 @@ function createFromWizard() {
 
   closeWizard();
   showEditor();
+  updateEditorComposition();
   renderTimeline();
   updateProjectTitle();
 
-  if(pendingMedia==='video') {
-    pendingMedia=null;
-    $('fileVideo').click();
-  } else if(pendingMedia==='photo') {
-    pendingMedia=null;
-    $('filePhoto').click();
-  } else {
-    pendingMedia=null;
-  }
+  const mediaType=pendingMedia;
+  pendingMedia=null;
+
+  if(mediaType==='video') $('fileVideo').click();
+  else if(mediaType==='photo') $('filePhoto').click();
 }
 
 /* PAGE NAVIGATION */
 function showPage(id,button) {
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   $('editor').style.display='none';
-  if(id==='editor') $('editor').style.display='flex';
-  else $(id).classList.add('active');
+  if(id==='editor') {
+    $('editor').style.display='flex';
+    updateEditorComposition();
+  } else {
+    $(id).classList.add('active');
+  }
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   if(button) button.classList.add('active');
 }
@@ -732,6 +770,7 @@ function showEditor() {
   $('bottomNav').style.display='none';
   renderToolbar();
   updateProjectTitle();
+  requestAnimationFrame(updateEditorComposition);
 }
 
 function updateProjectTitle() {
@@ -762,8 +801,10 @@ function addMedia() {$('fileMedia').click()}
 
 function handleMediaFiles(files) {
   if(!files||!files.length) return;
+
   Array.from(files).forEach(file=>{
     if(!file.type.startsWith('video/')&&!file.type.startsWith('image/')) return;
+
     const url=URL.createObjectURL(file);
     state.clips.push({
       name:file.name,
@@ -771,10 +812,12 @@ function handleMediaFiles(files) {
       url,file,duration:0,start:0,end:0
     });
   });
+
   state.selected=state.clips.length-1;
   showEditor();
   renderTimeline();
   updatePreview();
+
   $('fileVideo').value='';
   $('filePhoto').value='';
   $('fileMedia').value='';
@@ -784,6 +827,7 @@ function updatePreview() {
   const clip=state.clips[state.selected];
   const video=$('previewVideo');
   const image=$('previewImage');
+
   video.pause();
   video.style.display='none';
   image.style.display='none';
@@ -791,6 +835,8 @@ function updatePreview() {
 
   if(!clip) {
     $('emptyPreview').style.display='block';
+    $('previewText').textContent=state.text||'';
+    updateEditorComposition();
     return;
   }
 
@@ -798,19 +844,27 @@ function updatePreview() {
     video.src=clip.url;
     video.style.display='block';
     video.playbackRate=state.speed;
+
     video.onloadedmetadata=()=>{
       if(!clip.duration) {
         clip.duration=video.duration||5;
         clip.end=clip.duration;
         renderTimeline();
       }
+      if(clip.start) video.currentTime=clip.start;
+    };
+
+    video.onended=()=>{
+      $('playButton').textContent='▶';
     };
   } else {
     image.src=clip.url;
     image.style.display='block';
   }
+
   applyVisualSettings();
-  $('previewText').textContent=state.text;
+  $('previewText').textContent=state.text||'';
+  updateEditorComposition();
 }
 
 /* TIMELINE */
@@ -822,31 +876,37 @@ function renderTimeline() {
     const item=document.createElement('div');
     item.className='clip'+(index===state.selected?' selected':'');
     item.style.width=Math.max(65,(clip.duration||4)*zoom)+'px';
+
     if(clip.type==='image') {
       const img=document.createElement('img');
       img.src=clip.url;
       item.appendChild(img);
     }
+
     const label=document.createElement('span');
     label.textContent=clip.name;
     item.appendChild(label);
+
     item.onclick=()=>{
       state.selected=index;
       updatePreview();
       renderTimeline();
     };
+
     item.draggable=true;
     item.ondragstart=e=>e.dataTransfer.setData('text/plain',index);
     item.ondragover=e=>e.preventDefault();
     item.ondrop=e=>{
       e.preventDefault();
       const from=Number(e.dataTransfer.getData('text/plain'));
+      if(from===index||!Number.isInteger(from)||!state.clips[from]) return;
       const moved=state.clips.splice(from,1)[0];
       state.clips.splice(index,0,moved);
       state.selected=index;
       renderTimeline();
       updatePreview();
     };
+
     track.appendChild(item);
   });
 
@@ -862,6 +922,7 @@ function renderTimeline() {
     audio.textContent='♫ '+state.audioName;
     $('audioTrack').appendChild(audio);
   }
+
   if(state.text) {
     const text=document.createElement('div');
     text.className='clip text-clip';
@@ -869,6 +930,7 @@ function renderTimeline() {
     text.textContent='T '+state.text;
     $('textTrack').appendChild(text);
   }
+
   if(state.overlayName) {
     const overlay=document.createElement('div');
     overlay.className='clip';
@@ -891,12 +953,15 @@ function splitClip() {
   const clip=state.clips[state.selected];
   if(!clip) return alert('سەرەتا کلیپێک هەڵبژێرە.');
   if(clip.type!=='video') return alert('Split لەم وەشانەدا بۆ کلیپی ڤیدیۆییە.');
+
   const video=$('previewVideo');
   const position=video.currentTime;
   const duration=clip.duration||video.duration;
   const end=clip.end||duration;
+
   if(!duration||position<=clip.start+.1||position>=end-.1)
     return alert('Playhead لە ناو کلیپەکەدا دابنێ.');
+
   const second={...clip,start:position,end,duration:end-position};
   clip.end=position;
   clip.duration=position-clip.start;
@@ -909,6 +974,7 @@ function splitClip() {
 function trimClip() {
   const clip=state.clips[state.selected];
   if(!clip) return alert('کلیپێک هەڵبژێرە.');
+
   const end=clip.end||clip.duration||10;
   openSheet('Trim Clip',`
     <label>دەستپێک</label>
@@ -929,8 +995,9 @@ function trimClip() {
 
 function removeSelected() {
   if(!state.clips.length) return;
-  state.clips.splice(state.selected,1);
-  state.selected=Math.max(0,state.selected-1);
+  const removed=state.clips.splice(state.selected,1)[0];
+  if(removed?.url) URL.revokeObjectURL(removed.url);
+  state.selected=Math.max(0,Math.min(state.selected,state.clips.length-1));
   renderTimeline();
   updatePreview();
 }
@@ -949,22 +1016,29 @@ function moveClip(direction) {
 function togglePlay() {
   const video=$('previewVideo');
   if(video.style.display==='none') return;
+
   if(video.paused) {
-    video.play().catch(()=>{});
-    $('playButton').textContent='Ⅱ';
+    video.play().then(()=>{$('playButton').textContent='Ⅱ'}).catch(()=>{});
   } else {
     video.pause();
     $('playButton').textContent='▶';
   }
 }
+
 function stopPlayback() {
   $('previewVideo').pause();
   $('playButton').textContent='▶';
 }
-function seekStart() {$('previewVideo').currentTime=0}
+
+function seekStart() {
+  const video=$('previewVideo');
+  video.currentTime=state.clips[state.selected]?.start||0;
+}
+
 function seekEnd() {
   const video=$('previewVideo');
-  if(video.duration) video.currentTime=video.duration;
+  const clip=state.clips[state.selected];
+  if(clip&&video.duration) video.currentTime=clip.end||video.duration;
 }
 
 /* TOOL PANELS */
@@ -985,6 +1059,7 @@ function openSheet(title,content,apply) {
   $('sheet').classList.add('active');
   $('sheetApply').onclick=apply||closeSheet;
 }
+
 function closeSheet() {$('sheet').classList.remove('active')}
 
 function openTool(name) {
@@ -1060,8 +1135,9 @@ function openTool(name) {
         <option value="blur(2px)">Soft Blur</option>
       </select>
     `,()=>{
-      $('previewVideo').style.filter=$('filterInput').value;
-      $('previewImage').style.filter=$('filterInput').value;
+      const filter=$('filterInput').value;
+      $('previewVideo').style.filter=filter;
+      $('previewImage').style.filter=filter;
       closeSheet();
     });
   }
@@ -1105,23 +1181,38 @@ function openTool(name) {
     `,()=>{
       const ratio=$('ratioInput').value;
       state.settings.ratio=ratio;
-      $('preview').style.aspectRatio=ratio.replace(':','/');
+      const size=getSizeForSettings(state.settings);
+      state.settings.width=size.width;
+      state.settings.height=size.height;
+      updateEditorComposition();
       closeSheet();
     });
+    $('ratioInput').value=state.settings?.ratio||'16:9';
   }
 
   if(name==='background') {
     openSheet('Background',`
       <label>هەڵبژاردنی ڕەنگ</label>
-      <input type="color" id="bgInput" value="${state.settings.background}">
+      <input type="color" id="bgInput" value="${state.settings?.background||'#000000'}">
     `,()=>{
       state.settings.background=$('bgInput').value;
-      $('preview').style.background=$('bgInput').value;
+      updateEditorComposition();
       closeSheet();
     });
   }
 
   if(name==='export') exportProject();
+}
+
+function getSizeForSettings(projectSettings) {
+  const old=settings;
+  settings={
+    ratio:projectSettings.ratio||'16:9',
+    resolution:Number(projectSettings.resolution)||1080
+  };
+  const size=getCompositionSize();
+  settings=old;
+  return size;
 }
 
 function applyVisualSettings() {
@@ -1138,6 +1229,7 @@ function loadAudio(file) {
   state.audioName=file.name;
   renderTimeline();
 }
+
 function removeAudio() {
   if(audioObjectURL) URL.revokeObjectURL(audioObjectURL);
   audioObjectURL=null;
@@ -1149,10 +1241,14 @@ function removeAudio() {
 
 function loadOverlay(file) {
   if(!file) return;
+
+  if(state.overlayURL) URL.revokeObjectURL(state.overlayURL);
   state.overlayURL=URL.createObjectURL(file);
   state.overlayName=file.name;
+
   let old=$('overlayPreview');
   if(old) old.remove();
+
   const img=document.createElement('img');
   img.id='overlayPreview';
   img.src=state.overlayURL;
@@ -1160,6 +1256,7 @@ function loadOverlay(file) {
   $('preview').appendChild(img);
   renderTimeline();
 }
+
 function removeOverlay() {
   const old=$('overlayPreview');
   if(old) old.remove();
@@ -1169,6 +1266,7 @@ function removeOverlay() {
   renderTimeline();
   closeSheet();
 }
+
 function addSticker(symbol) {
   const el=document.createElement('div');
   el.textContent=symbol;
@@ -1186,14 +1284,16 @@ function escapeHTML(value) {
 /* PROJECT SAVE / LOAD */
 function saveProject() {
   if(!db) return alert('بنکەدراوە ئامادە نییە.');
+
   const name=prompt('ناوی پرۆژەکەت:',state.projectName);
   if(!name) return;
-  state.projectName=name;
+
+  state.projectName=name.trim();
   updateProjectTitle();
 
   const project={
     id:state.projectId||Date.now(),
-    name,
+    name:state.projectName,
     settings:state.settings,
     clips:state.clips.map(c=>({
       name:c.name,type:c.type,start:c.start,
@@ -1209,28 +1309,37 @@ function saveProject() {
     alert('پرۆژەکەت بە سەرکەوتوویی پاشەکەوت کرا.');
     renderProjects();
   };
+  tx.onerror=()=>alert('هەڵەیەک ڕوویدا لە پاشەکەوتکردندا.');
 }
 
 function renderProjects() {
   if(!db) return;
+
   const request=db.transaction('projects','readonly').objectStore('projects').getAll();
+
   request.onsuccess=()=>{
     const query=($('projectSearch')?.value||'').toLowerCase();
     const projects=request.result
       .filter(p=>p.name.toLowerCase().includes(query))
       .sort((a,b)=>new Date(b.savedAt)-new Date(a.savedAt));
+
     const grid=$('projectGrid');
     grid.innerHTML='';
+
     if(!projects.length) {
       grid.innerHTML='<div class="empty-projects">هیچ پرۆژەیەک نەدۆزرایەوە.</div>';
       return;
     }
+
     projects.forEach(project=>{
       const card=document.createElement('div');
       card.className='project-card';
-      const settingsText=project.settings
-        ? `${project.settings.width} × ${project.settings.height} · ${project.settings.fps} fps`
+
+      const projectSettings=project.settings||{};
+      const settingsText=projectSettings.width&&projectSettings.height
+        ? `${projectSettings.width} × ${projectSettings.height} · ${projectSettings.fps||60} fps`
         : 'Project';
+
       card.innerHTML=`
         <div class="project-thumb">🎬</div>
         <div class="project-info">
@@ -1247,23 +1356,31 @@ function renderProjects() {
 
 function openProject(id) {
   const request=db.transaction('projects','readonly').objectStore('projects').get(id);
+
   request.onsuccess=()=>{
     const project=request.result;
     if(!project) return;
+
     state={
       clips:[],selected:0,audioName:'',audioURL:'',
       overlayURL:'',overlayName:'',text:'',
       brightness:100,contrast:100,saturate:100,
       speed:1,volume:1,projectId:project.id,
-      projectName:project.name,settings:project.settings||{
+      projectName:project.name,
+      settings:project.settings||{
         ratio:'16:9',background:'#000000',fps:60,resolution:1080
       }
     };
-    $('preview').style.aspectRatio=state.settings.ratio.replace(':','/');
-    $('preview').style.background=state.settings.background;
+
+    const size=getSizeForSettings(state.settings);
+    state.settings.width=size.width;
+    state.settings.height=size.height;
+
     showEditor();
+    updateEditorComposition();
     renderTimeline();
     updatePreview();
+
     if(project.clips.length) {
       alert('ڕێکخستنەکانی پرۆژەکە بارکران. فایلەکانی میدیا لەم وەشانەدا لەگەڵ زانیاری پرۆژەکە پاشەکەوت نەکراون؛ تکایە میدیای پێویست دووبارە زیاد بکە.');
     }
@@ -1275,12 +1392,15 @@ function exportProject() {
   if(!state.clips.length) {
     return alert('سەرەتا میدیا زیاد بکە.');
   }
+
+  const size=getSizeForSettings(state.settings);
+
   openSheet('Export Studio',`
     <p style="color:#aaa;font-size:12px;line-height:1.9">
       ڕێکخستنەکانی پرۆژەکەت:
-      <br>${state.settings.width} × ${state.settings.height}
-      <br>${state.settings.fps} fps
-      <br>${state.settings.ratio}
+      <br>${size.width} × ${size.height}
+      <br>${state.settings.fps||60} fps
+      <br>${state.settings.ratio||'16:9'}
       <br><br>
       Export ـی ڤیدیۆی کۆتایی هێشتا پێویستی بە سیستەمی رێندەرکردنی تایبەت هەیە.
       ئەم دوگمەیە بە درۆ ڤیدیۆ درووست ناکات.
