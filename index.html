@@ -1178,7 +1178,7 @@ padding-inline:8px}
    <label class="project-bg" for="newProjectCustomBg"><i class="project-bg-swatch" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></i>Custom</label><input id="newProjectCustomBg" type="color" value="#000000" aria-label="Custom background color" style="width:1px;height:1px;opacity:0;position:absolute" onchange="chooseProjectBackground(this.value,null)">
   </div></div>
   <button type="button" class="project-create-btn" onclick="createProjectFromSettings()">Create from scratch&nbsp; →</button>
-  <p class="project-create-note">Your canvas settings will be applied to the new editing project.</p>
+  <p class="project-create-note">Your canvas settings will be applied to the new editing project. New Video / New Photo will open the matching media picker after project setup.</p>
  </div>
 </div>
 
@@ -1383,8 +1383,8 @@ $('home').classList.remove('hidden');
 closeSheet();
 renderProjects()}
 let projectSetup={name:'Project Name 10',ratio:'16:9',resolution:1080,fps:60,background:'#000000'};
-function newProject(){
- pendingStart=null; pendingTemplate=null;
+function newProject(startMode=null){
+ pendingStart=startMode; pendingTemplate=null;
  projectSetup={name:'Project Name 10',ratio:'16:9',resolution:1080,fps:60,background:'#000000'};
  const modal=$('createProjectModal');
  $('newProjectName').value=projectSetup.name;
@@ -1414,12 +1414,14 @@ function chooseProjectBackground(color,button){
  $('newProjectCustomBg').value=color;
 }
 function createProjectFromSettings(){
+ const startMode=pendingStart;
  const name=($('newProjectName').value||'').trim();
  if(!name){toast('تکایە ناوی پرۆژەکە بنووسە');$('newProjectName').focus();return}
  projectSetup.name=name; projectSetup.ratio=projectSetup.ratio||'16:9'; projectSetup.resolution=Number($('newProjectResolution').value)||1080; projectSetup.fps=Number($('newProjectFPS').value)||60;
  closeCreateProject(); resetState();
  state.projectName=projectSetup.name; state.ratio=projectSetup.ratio; state.resolution=projectSetup.resolution; state.frameRate=projectSetup.fps; state.background=projectSetup.background; state.canvasWidth=projectSetup.width; state.canvasHeight=projectSetup.height;
  showEditor(); updatePreview(); toast('پڕۆژەی نوێ بە ڕێکخستنەکانت دروست کرا');
+ if(startMode==='video'||startMode==='photo'){setTimeout(()=>$((startMode==='video'?'fileVideo':'filePhoto')).click(),180)}
 }
 function resetState(){
 stopPlayback();
@@ -1463,14 +1465,8 @@ $('audioPlayer').removeAttribute('src');
 document.querySelectorAll('.vex-sticker,#overlayPreview').forEach(x=>x.remove());
 renderTimeline();
 updatePreview()}
-function newVideo(){
-pendingStart='video';
-pendingTemplate=null;
-$('fileVideo').click()}
-function newPhoto(){
-pendingStart='photo';
-pendingTemplate=null;
-$('filePhoto').click()}
+function newVideo(){newProject('video')}
+function newPhoto(){newProject('photo')}
 function addMedia(){
 pendingStart=null;
 pendingTemplate=null;
@@ -1488,7 +1484,18 @@ pendingStart=null;
 pendingTemplate=null;
 return}
 if(pendingStart||pendingTemplate){
+const chosenStart=pendingStart;
+const chosenSetup=(chosenStart==='video'||chosenStart==='photo')?{...projectSetup}:null;
 resetState();
+if(chosenSetup){
+state.projectName=chosenSetup.name;
+state.ratio=chosenSetup.ratio;
+state.resolution=chosenSetup.resolution;
+state.frameRate=chosenSetup.fps;
+state.background=chosenSetup.background;
+state.canvasWidth=chosenSetup.width;
+state.canvasHeight=chosenSetup.height;
+}
 if(pendingTemplate){
 state.projectName=pendingTemplate.name;
 state.text=pendingTemplate.text;
